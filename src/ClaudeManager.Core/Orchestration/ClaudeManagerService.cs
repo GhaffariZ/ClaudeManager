@@ -199,7 +199,7 @@ public sealed class ClaudeManagerService(
         {
             state = OverallSafetyState.SafeForVpnOff;
             headline = "SAFE FOR VPN OFF — ALL CLAUDE STOPPED";
-            guidance = $"0 Claude processes and 0 background services running. Connect VPN before opening Claude ({safety.Summary}).";
+            guidance = "0 Claude processes and 0 background services running. Connect a safe VPN before opening Claude.";
         }
         else
         {

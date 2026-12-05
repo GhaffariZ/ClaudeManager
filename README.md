@@ -22,7 +22,34 @@
 
 **ClaudeManager** ensures you never accidentally open Claude Desktop on an un-tunneled or restricted IP — and never disconnect your VPN while a hidden Claude process or background VM service is still running.
 
-Built with **.NET 10** and **Spectre.Console**, the interactive arrow-key terminal menu, live Watch Guard dashboard, and scriptable CLI all ship inside **one tiny standalone single-file executable** per OS.
+Built with **.NET 10** and **Spectre.Console**, the interactive arrow-key terminal menu, live Watch Guard dashboard, and scriptable CLI all ship inside **one tiny standalone single-file executable** per OS (~14 MB idle memory).
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/dashboard-menu.png" alt="ClaudeManager Interactive Menu &amp; Bento Dashboard" width="820" />
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Safe Launch (VPN Verified)</strong><br/>
+      <img src="assets/screenshots/safe-launch.png" alt="Safe Launch" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Full Teardown (Safe for VPN Off)</strong><br/>
+      <img src="assets/screenshots/safe-teardown.png" alt="Safe Teardown" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <strong>Fail-Closed Block (Restricted Country / No VPN)</strong><br/>
+      <img src="assets/screenshots/fail-closed.png" alt="Fail-Closed Country Block" width="680" />
+    </td>
+  </tr>
+</table>
 
 ---
 

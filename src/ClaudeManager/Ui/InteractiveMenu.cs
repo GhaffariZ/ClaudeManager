@@ -5,6 +5,19 @@ using Spectre.Console;
 
 namespace ClaudeManager.Ui;
 
+internal enum MenuAction
+{
+    Open,
+    Close,
+    Watch,
+    Refresh,
+    Harden,
+    Settings,
+    Exit
+}
+
+internal sealed record MenuOption(MenuAction Action, string MarkupText, string SearchText);
+
 /// <summary>
 /// Friendly arrow-key interactive Terminal UI for launching, closing, monitoring, and configuring Claude Desktop safely.
 /// </summary>
@@ -22,7 +35,8 @@ internal static class InteractiveMenu
                 AnsiConsole.Clear();
             }
 
-            StatusRenderer.RenderBanner();
+            var cfg = await manager.ConfigStore.LoadAsync(configPath).ConfigureAwait(false);
+            StatusRenderer.RenderBanner(cfg);
 
             var snap = await AnsiConsole.Status()
                 .Spinner(Spinner.Known.Dots)
@@ -31,84 +45,88 @@ internal static class InteractiveMenu
                     manager.GetStatusAsync(configPath, sampleJobs: true))
                 .ConfigureAwait(false);
 
-            StatusRenderer.RenderStatus(snap);
+            StatusRenderer.RenderStatus(snap, cfg);
 
             if (lastOutcome is not null)
             {
                 StatusRenderer.RenderOutcome(lastOutcome);
+                AnsiConsole.WriteLine();
                 lastOutcome = null;
             }
 
-            // Reclaim temporary startup/HTTP allocations while waiting on idle user input
             GC.Collect(2, GCCollectionMode.Optimized, blocking: false);
 
-            var choices = BuildMenuChoices(snap);
+            var options = BuildMenuOptions(snap);
             var selected = AnsiConsole.Prompt(
-                new SelectionPrompt<string>()
-                    .Title("[bold #FAF6F0]Choose an action[/] [grey62](Up/Down arrows + Enter, or type 1-7)[/]")
+                new SelectionPrompt<MenuOption>()
+                    .Title("[bold #FAF6F0]Select action[/] [grey54](Up/Down + Enter, or type 1-7)[/]")
                     .PageSize(10)
                     .EnableSearch()
                     .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
-                    .AddChoices(choices));
+                    .UseConverter(opt => opt.MarkupText)
+                    .AddChoices(options));
 
-            if (selected.StartsWith("1.", StringComparison.Ordinal))
+            switch (selected.Action)
             {
-                lastOutcome = await AnsiConsole.Status()
-                    .Spinner(Spinner.Known.Dots)
-                    .StartAsync("Verifying network safety & launching Claude...", _ =>
-                        manager.OpenSafelyAsync(configPath))
-                    .ConfigureAwait(false);
-            }
-            else if (selected.StartsWith("2.", StringComparison.Ordinal))
-            {
-                lastOutcome = await RunInteractiveSafeCloseAsync(manager, configPath).ConfigureAwait(false);
-            }
-            else if (selected.StartsWith("3.", StringComparison.Ordinal))
-            {
-                await RunInteractiveWatchGuardAsync(manager, configPath).ConfigureAwait(false);
-            }
-            else if (selected.StartsWith("4.", StringComparison.Ordinal))
-            {
-                // Loop naturally refreshes status & job check
-            }
-            else if (selected.StartsWith("5.", StringComparison.Ordinal))
-            {
-                lastOutcome = await manager.HardenStartupAsync(configPath).ConfigureAwait(false);
-            }
-            else if (selected.StartsWith("6.", StringComparison.Ordinal))
-            {
-                await RunSettingsMenuAsync(manager, configPath).ConfigureAwait(false);
-            }
-            else
-            {
-                AnsiConsole.MarkupLine("[grey]Goodbye.[/]");
-                return 0;
+                case MenuAction.Open:
+                    lastOutcome = await AnsiConsole.Status()
+                        .Spinner(Spinner.Known.Dots)
+                        .SpinnerStyle(Style.Parse("#D97757"))
+                        .StartAsync("Verifying VPN & ipcheck.ing before opening Claude...", _ =>
+                            manager.OpenSafelyAsync(configPath))
+                        .ConfigureAwait(false);
+                    break;
+
+                case MenuAction.Close:
+                    lastOutcome = await RunInteractiveSafeCloseAsync(manager, configPath).ConfigureAwait(false);
+                    break;
+
+                case MenuAction.Watch:
+                    await RunInteractiveWatchGuardAsync(manager, configPath).ConfigureAwait(false);
+                    break;
+
+                case MenuAction.Refresh:
+                    break;
+
+                case MenuAction.Harden:
+                    lastOutcome = await manager.HardenStartupAsync(configPath).ConfigureAwait(false);
+                    break;
+
+                case MenuAction.Settings:
+                    await RunSettingsMenuAsync(manager, configPath).ConfigureAwait(false);
+                    break;
+
+                case MenuAction.Exit:
+                    AnsiConsole.MarkupLine("[grey62]Stay safe. Goodbye.[/]");
+                    return 0;
             }
         }
     }
 
-    private static List<string> BuildMenuChoices(ManagerStatusSnapshot snap)
+    internal static List<MenuOption> BuildMenuOptions(ManagerStatusSnapshot snap)
     {
-        var list = new List<string>
-        {
-            "1. Open Claude Safely (Check VPN + ipcheck.ing first)",
-            "2. Safe Close for VPN Off (Check active work & stop everything)",
-            "3. Start Watch Guard (Auto-close Claude if VPN drops)",
-            "4. Refresh Status & Active Work"
-        };
+        var openLabel = snap.Safety.Verdict == SafetyVerdict.Blocked
+            ? "[grey54]1. Open Claude Safely         (Turn on VPN first)[/]"
+            : "[bold #6EE7B7]1.[/] [#FAF6F0]Open Claude Safely[/]          [grey62]Verify VPN + ipcheck.ing & launch[/]";
 
-        if (snap.Runtime.HasAutoStartRisk)
-        {
-            list.Add("5. Fix Boot Auto-Start (Set CoworkVMService to Manual)");
-        }
-        else
-        {
-            list.Add("5. Boot Service Hardening (Check / Set Manual Startup)");
-        }
+        var closeLabel = snap.Runtime.IsAnythingRunning
+            ? "[bold #7DD3FC]2.[/] [bold #FAF6F0]Safe Close for VPN Off[/]      [grey62]Check active work & stop everything[/]"
+            : "[bold #7DD3FC]2.[/] [#FAF6F0]Safe Close for VPN Off[/]      [grey62]Verify 0 processes & services[/]";
 
-        list.Add("6. Settings (Countries, IPv6 & Proxy rules, Watch interval)");
-        list.Add("7. Exit");
-        return list;
+        var hardenLabel = snap.Runtime.HasAutoStartRisk
+            ? "[bold #F59E0B]5. Fix Boot Auto-Start[/]         [#F59E0B]Set CoworkVMService to Manual (!)[/]"
+            : "[bold grey62]5.[/] [#FAF6F0]Boot Service Hardening[/]      [grey62]Check / set Manual startup[/]";
+
+        return
+        [
+            new(MenuAction.Open, openLabel, "1 Open Claude Safely"),
+            new(MenuAction.Close, closeLabel, "2 Safe Close for VPN Off"),
+            new(MenuAction.Watch, "[bold #D97757]3.[/] [#FAF6F0]Start Watch Guard[/]           [grey62]Live monitor & auto-close if VPN drops[/]", "3 Start Watch Guard"),
+            new(MenuAction.Refresh, "[bold grey62]4.[/] [#FAF6F0]Refresh Status & Jobs[/]       [grey62]Re-check VPN, IP & active tasks[/]", "4 Refresh Status"),
+            new(MenuAction.Harden, hardenLabel, "5 Fix Boot Auto-Start"),
+            new(MenuAction.Settings, "[bold grey62]6.[/] [#FAF6F0]Settings & Country Rules[/]    [grey62]Edit blocklist/allowlist & watch rules[/]", "6 Settings"),
+            new(MenuAction.Exit, "[grey54]7. Exit[/]", "7 Exit")
+        ];
     }
 
     private static async Task<OperationOutcome> RunInteractiveSafeCloseAsync(
@@ -121,18 +139,19 @@ internal static class InteractiveMenu
             {
                 AnsiConsole.WriteLine();
                 var signals = string.Join("\n", report.Signals.Select(s =>
-                    $"[orange1]• [[{Markup.Escape(s.Category)}]] {Markup.Escape(s.Description)}[/]"));
+                    $"[#F59E0B]• [[{Markup.Escape(s.Category)}]] {Markup.Escape(s.Description)}[/]"));
                 AnsiConsole.Write(new Panel(new Markup(
-                    $"[bold orange1]Claude Currently Has Active Work[/]\n[white]Closing now may interrupt an active task:[/]\n{signals}"))
+                    $"[bold #F59E0B]Claude Currently Has Active Work[/]\n[#FAF6F0]Closing now may interrupt an active task:[/]\n{signals}"))
                 {
                     Border = BoxBorder.Rounded,
-                    BorderStyle = new Style(Color.Orange1),
+                    BorderStyle = new Style(StatusRenderer.WarmAmber),
                     Expand = true
                 });
 
                 var choice = AnsiConsole.Prompt(
                     new SelectionPrompt<string>()
-                        .Title("[bold white]How would you like to proceed?[/]")
+                        .Title("[bold #FAF6F0]How would you like to proceed?[/]")
+                        .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
                         .AddChoices(
                             "Wait 2s & Check Again",
                             "Force Close Anyway",
@@ -151,9 +170,11 @@ internal static class InteractiveMenu
 
     private static async Task RunInteractiveWatchGuardAsync(ClaudeManagerService manager, string? configPath)
     {
+        var cfg = await manager.ConfigStore.LoadAsync(configPath).ConfigureAwait(false);
         if (!Console.IsOutputRedirected) AnsiConsole.Clear();
-        StatusRenderer.RenderBanner();
-        AnsiConsole.MarkupLine("[bold #D97757]✳ Watch Guard Active[/] [grey62]— Monitoring VPN & Geo-IP continuously. Press[/] [bold #FAF6F0]Q[/] [grey62]or[/] [bold #FAF6F0]Esc[/] [grey62]to return to menu.[/]\n");
+        StatusRenderer.RenderBanner(cfg);
+        AnsiConsole.MarkupLine(
+            $"[bold #D97757]✳ Watch Guard ● LIVE[/]  [grey62]Interval: {cfg.ClaudePolicy.WatchIntervalSeconds}s  •  Press[/] [bold #FAF6F0]Q[/] [grey62]or[/] [bold #FAF6F0]Esc[/] [grey62]to return to menu[/]\n");
 
         using var cts = new CancellationTokenSource();
         var keyMonitor = Task.Run(async () =>
@@ -178,10 +199,10 @@ internal static class InteractiveMenu
             .Border(TableBorder.Rounded)
             .BorderColor(StatusRenderer.WarmStone)
             .Expand()
-            .AddColumn("Time")
-            .AddColumn("State")
-            .AddColumn("Country / IP")
-            .AddColumn("Details");
+            .AddColumn(new TableColumn("[bold #D97757]Time[/]").NoWrap())
+            .AddColumn(new TableColumn("[bold #FAF6F0]State[/]").NoWrap())
+            .AddColumn(new TableColumn("[bold #FAF6F0]Country / IP[/]").NoWrap())
+            .AddColumn(new TableColumn("[bold #FAF6F0]Details[/]"));
 
         try
         {
@@ -197,12 +218,12 @@ internal static class InteractiveMenu
                             : "#D97757";
                     var geo = $"{tick.Status.Safety.CountryCode ?? "?"} ({tick.Status.Safety.PublicIpv4 ?? "-"})";
 
-                    if (table.Rows.Count >= 12) table.RemoveRow(0);
+                    if (table.Rows.Count >= 10) table.RemoveRow(0);
                     table.AddRow(
-                        ts,
+                        $"[grey62]{ts}[/]",
                         $"[{stateColor}]{Markup.Escape(tick.Status.OverallState.ToString())}[/]",
-                        Markup.Escape(geo),
-                        Markup.Escape(tick.Note));
+                        $"[#FAF6F0]{Markup.Escape(geo)}[/]",
+                        $"[grey78]{Markup.Escape(tick.Note)}[/]");
                     ctx.Refresh();
                     GC.Collect(2, GCCollectionMode.Optimized, blocking: false);
                     return Task.CompletedTask;
@@ -211,7 +232,7 @@ internal static class InteractiveMenu
         }
         catch (OperationCanceledException)
         {
-            // Returned to menu cleanly
+            // Returned cleanly
         }
         finally
         {
@@ -227,7 +248,7 @@ internal static class InteractiveMenu
         while (true)
         {
             if (!Console.IsOutputRedirected) AnsiConsole.Clear();
-            StatusRenderer.RenderBanner();
+            StatusRenderer.RenderBanner(cfg);
 
             var summary = new Table()
                 .Border(TableBorder.Rounded)

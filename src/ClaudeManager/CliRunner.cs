@@ -33,6 +33,7 @@ internal static class CliRunner
         {
             case "status":
             {
+                var cfg = await manager.ConfigStore.LoadAsync(configPath).ConfigureAwait(false);
                 var snap = json || Console.IsOutputRedirected
                     ? await manager.GetStatusAsync(configPath, sampleJobs: true).ConfigureAwait(false)
                     : await AnsiConsole.Status()
@@ -48,14 +49,15 @@ internal static class CliRunner
                 }
                 else
                 {
-                    StatusRenderer.RenderBanner();
-                    StatusRenderer.RenderStatus(snap);
+                    StatusRenderer.RenderBanner(cfg);
+                    StatusRenderer.RenderStatus(snap, cfg);
                 }
                 return snap.OverallState == OverallSafetyState.UnsafeExposeRisk ? 1 : 0;
             }
 
             case "open":
             {
+                var cfg = await manager.ConfigStore.LoadAsync(configPath).ConfigureAwait(false);
                 var outcome = json || Console.IsOutputRedirected
                     ? await manager.OpenSafelyAsync(configPath).ConfigureAwait(false)
                     : await AnsiConsole.Status()
@@ -71,14 +73,20 @@ internal static class CliRunner
                 }
                 else
                 {
+                    StatusRenderer.RenderBanner(cfg);
                     StatusRenderer.RenderOutcome(outcome);
-                    if (outcome.Status is not null) StatusRenderer.RenderStatus(outcome.Status);
+                    if (outcome.Status is not null)
+                    {
+                        AnsiConsole.WriteLine();
+                        StatusRenderer.RenderStatus(outcome.Status, cfg);
+                    }
                 }
                 return outcome.ExitCode;
             }
 
             case "close":
             {
+                var cfg = await manager.ConfigStore.LoadAsync(configPath).ConfigureAwait(false);
                 Func<ActivityReport, Task<BusyAction>>? busyPrompt = null;
                 if (!force && !json && !Console.IsInputRedirected)
                 {
@@ -92,8 +100,13 @@ internal static class CliRunner
                 }
                 else
                 {
+                    StatusRenderer.RenderBanner(cfg);
                     StatusRenderer.RenderOutcome(outcome);
-                    if (outcome.Status is not null) StatusRenderer.RenderStatus(outcome.Status);
+                    if (outcome.Status is not null)
+                    {
+                        AnsiConsole.WriteLine();
+                        StatusRenderer.RenderStatus(outcome.Status, cfg);
+                    }
                 }
                 return outcome.ExitCode;
             }

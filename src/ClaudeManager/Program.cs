@@ -1,5 +1,6 @@
 using System.Text;
 using ClaudeManager.Ui;
+using Spectre.Console;
 
 namespace ClaudeManager;
 
@@ -15,6 +16,16 @@ internal static class Program
         catch
         {
             // Ignore in non-TTY redirected hosts
+        }
+
+        if (Environment.GetEnvironmentVariable("FORCE_COLOR") == "1")
+        {
+            AnsiConsole.Console = AnsiConsole.Create(new AnsiConsoleSettings
+            {
+                Ansi = AnsiSupport.Yes,
+                ColorSystem = ColorSystemSupport.TrueColor
+            });
+            AnsiConsole.Profile.Width = 96;
         }
 
         if (args.Length == 0 ||
