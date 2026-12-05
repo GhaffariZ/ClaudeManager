@@ -21,7 +21,7 @@
 
 **ClaudeManager** ensures you never accidentally open Claude Desktop on an un-tunneled or restricted IP — and never disconnect your VPN while a hidden Claude process or background VM service is still running.
 
-Built with **.NET 10** and **Avalonia UI 12**, the entire graphical dashboard, system tray guard, and CLI ship inside **one single standalone file** per OS.
+Built with **.NET 10** and **Spectre.Console**, the interactive arrow-key terminal menu, live Watch Guard dashboard, and scriptable CLI all ship inside **one tiny standalone single-file executable** per OS.
 
 ---
 
@@ -55,10 +55,12 @@ Built with **.NET 10** and **Avalonia UI 12**, the entire graphical dashboard, s
 
 ## Quick Start
 
-### Graphical Mode (Zero-Config)
-Download the single-file binary for your OS from [Releases](https://github.com/GhaffariZ/ClaudeManager/releases) and double-click **`ClaudeManager.exe`** (or run `./ClaudeManager` on macOS/Linux).
+### Interactive Terminal Menu (Zero-Memorization)
+Download the single-file executable for your OS from [Releases](https://github.com/GhaffariZ/ClaudeManager/releases) and run **`ClaudeManager.exe`** (or `./ClaudeManager` on macOS/Linux) with no arguments to open the interactive arrow-key menu:
+- Live colored status cards (VPN adapter, `ipcheck.ing` Geo-IP, IPv6 leak check, Claude processes, `CoworkVMService`, active work)
+- Arrow-key actions for **Open Claude Safely**, **Safe Close for VPN Off**, **Watch Guard**, **Fix Boot Auto-Start**, and **Settings**
 
-### CLI Mode (Same Single File)
+### CLI Subcommands (Same Single File)
 
 ```bash
 # Check VPN, ipcheck.ing Geo-IP, IPv6 leak status, and running Claude processes/services

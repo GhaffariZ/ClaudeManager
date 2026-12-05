@@ -1,40 +1,42 @@
-using Avalonia;
+using System.Text;
+using ClaudeManager.Ui;
 
 namespace ClaudeManager;
 
 internal static class Program
 {
-    private static Mutex? _singleInstanceMutex;
-
-    [STAThread]
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
-        if (args.Length > 0 && !args[0].Equals("ui", StringComparison.OrdinalIgnoreCase) && !args[0].Equals("--gui", StringComparison.OrdinalIgnoreCase))
-        {
-            return CliRunner.RunAsync(args).GetAwaiter().GetResult();
-        }
-
-        _singleInstanceMutex = new Mutex(initiallyOwned: true, "Local\\ClaudeManager.Gui.SingleInstance", out var createdNew);
-        if (!createdNew)
-        {
-            SingleInstanceIpc.SignalExistingInstance();
-            return 0;
-        }
-
         try
         {
-            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
-            return 0;
+            Console.OutputEncoding = Encoding.UTF8;
+            Console.InputEncoding = Encoding.UTF8;
         }
-        finally
+        catch
         {
-            _singleInstanceMutex.ReleaseMutex();
-            _singleInstanceMutex.Dispose();
+            // Ignore in non-TTY redirected hosts
         }
+
+        if (args.Length == 0 ||
+            args[0].Equals("menu", StringComparison.OrdinalIgnoreCase) ||
+            args[0].Equals("ui", StringComparison.OrdinalIgnoreCase))
+        {
+            var configPath = ReadOption(args, "--config");
+            return await InteractiveMenu.RunAsync(configPath).ConfigureAwait(false);
+        }
+
+        return await CliRunner.RunAsync(args).ConfigureAwait(false);
     }
 
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
-            .UsePlatformDetect()
-            .LogToTrace();
+    internal static string? ReadOption(string[] args, string key)
+    {
+        for (var i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals(key, StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1];
+            }
+        }
+        return null;
+    }
 }
