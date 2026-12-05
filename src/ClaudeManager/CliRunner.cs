@@ -13,12 +13,6 @@ namespace ClaudeManager;
 /// </summary>
 internal static class CliRunner
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
-
     public static async Task<int> RunAsync(string[] args)
     {
         var cmd = args[0].Trim().ToLowerInvariant();
@@ -43,13 +37,14 @@ internal static class CliRunner
                     ? await manager.GetStatusAsync(configPath, sampleJobs: true).ConfigureAwait(false)
                     : await AnsiConsole.Status()
                         .Spinner(Spinner.Known.Dots)
+                        .SpinnerStyle(Style.Parse("#D97757"))
                         .StartAsync("Checking VPN, ipcheck.ing Geo-IP, and Claude status...", _ =>
                             manager.GetStatusAsync(configPath, sampleJobs: true))
                         .ConfigureAwait(false);
 
                 if (json)
                 {
-                    Console.WriteLine(JsonSerializer.Serialize(snap, JsonOptions));
+                    Console.WriteLine(JsonSerializer.Serialize(snap, AppJsonContext.Default.ManagerStatusSnapshot));
                 }
                 else
                 {
@@ -65,13 +60,14 @@ internal static class CliRunner
                     ? await manager.OpenSafelyAsync(configPath).ConfigureAwait(false)
                     : await AnsiConsole.Status()
                         .Spinner(Spinner.Known.Dots)
+                        .SpinnerStyle(Style.Parse("#D97757"))
                         .StartAsync("Verifying VPN & ipcheck.ing before opening Claude...", _ =>
                             manager.OpenSafelyAsync(configPath))
                         .ConfigureAwait(false);
 
                 if (json)
                 {
-                    Console.WriteLine(JsonSerializer.Serialize(outcome, JsonOptions));
+                    Console.WriteLine(JsonSerializer.Serialize(outcome, AppJsonContext.Default.OperationOutcome));
                 }
                 else
                 {
@@ -92,7 +88,7 @@ internal static class CliRunner
                 var outcome = await manager.CloseSafelyAsync(force, busyPrompt, configPath).ConfigureAwait(false);
                 if (json)
                 {
-                    Console.WriteLine(JsonSerializer.Serialize(outcome, JsonOptions));
+                    Console.WriteLine(JsonSerializer.Serialize(outcome, AppJsonContext.Default.OperationOutcome));
                 }
                 else
                 {
@@ -111,22 +107,22 @@ internal static class CliRunner
                     cts.Cancel();
                 };
 
-                AnsiConsole.MarkupLine("[bold deepskyblue1]ClaudeManager Watch Guard active[/] (press Ctrl+C to stop)...");
+                AnsiConsole.MarkupLine("[bold #D97757]✳ ClaudeManager Watch Guard active[/] (press Ctrl+C to stop)...");
                 var guard = new WatchGuardService(manager);
                 try
                 {
                     await guard.RunLoopAsync(tick =>
                     {
                         var ts = DateTime.Now.ToString("HH:mm:ss");
-                        var color = tick.EmergencyTriggered ? "red1" : "springgreen2";
+                        var color = tick.EmergencyTriggered ? "#F87171" : "#6EE7B7";
                         var tag = tick.EmergencyTriggered ? "EMERGENCY" : tick.Status.OverallState.ToString();
-                        AnsiConsole.MarkupLine($"[grey]{ts}[/] [{color}][[{Markup.Escape(tag)}]][/] {Markup.Escape(tick.Note)}");
+                        AnsiConsole.MarkupLine($"[grey62]{ts}[/] [{color}][[{Markup.Escape(tag)}]][/] {Markup.Escape(tick.Note)}");
                         return Task.CompletedTask;
                     }, configPath, cts.Token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {
-                    AnsiConsole.MarkupLine("[grey]Watch Guard stopped.[/]");
+                    AnsiConsole.MarkupLine("[grey62]Watch Guard stopped.[/]");
                 }
                 return 0;
             }
@@ -136,7 +132,7 @@ internal static class CliRunner
                 var outcome = await manager.HardenStartupAsync(configPath).ConfigureAwait(false);
                 if (json)
                 {
-                    Console.WriteLine(JsonSerializer.Serialize(outcome, JsonOptions));
+                    Console.WriteLine(JsonSerializer.Serialize(outcome, AppJsonContext.Default.OperationOutcome));
                 }
                 else
                 {
@@ -164,7 +160,7 @@ internal static class CliRunner
                 }
 
                 Console.WriteLine($"# Config path: {resolved}");
-                Console.WriteLine(JsonSerializer.Serialize(cfg, JsonOptions));
+                Console.WriteLine(JsonSerializer.Serialize(cfg, AppJsonContext.Default.AppConfig));
                 return 0;
             }
 

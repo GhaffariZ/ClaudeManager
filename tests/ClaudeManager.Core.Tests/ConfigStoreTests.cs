@@ -68,4 +68,14 @@ public class ConfigStoreTests : IDisposable
         Assert.NotNull(loaded.UiPolicy);
         Assert.True(loaded.NetworkPolicy.RequireAdapterOrProxy);
     }
+
+    [Fact]
+    public void AppJsonContext_SerializesAppConfigWithStringEnums()
+    {
+        var cfg = AppConfig.CreateDefault();
+        var json = System.Text.Json.JsonSerializer.Serialize(cfg, AppJsonContext.Default.AppConfig);
+
+        Assert.Contains("\"Blocklist\"", json);
+        Assert.Contains("\"PrimaryFirstWithFallback\"", json);
+    }
 }

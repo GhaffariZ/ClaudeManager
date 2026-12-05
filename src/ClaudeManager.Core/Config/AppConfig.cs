@@ -2,14 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace ClaudeManager.Core.Config;
 
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(JsonStringEnumConverter<CountryPolicyMode>))]
 public enum CountryPolicyMode
 {
     Blocklist,
     Allowlist
 }
 
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(JsonStringEnumConverter<GeoStrategyMode>))]
 public enum GeoStrategyMode
 {
     PrimaryFirstWithFallback,

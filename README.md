@@ -1,18 +1,19 @@
 <div align="center">
   <img src="assets/logo.svg" alt="ClaudeManager Logo" width="110" height="110" />
-  <h1>ClaudeManager</h1>
-  <p><strong>Single-File, Cross-Platform VPN-Gated Launcher &amp; Safe Teardown Guard for Claude Desktop</strong></p>
+  <h1>✳ ClaudeManager</h1>
+  <p><strong>Lightweight, Single-File Cross-Platform VPN Guard &amp; Safe Teardown Manager for Claude Desktop</strong></p>
   <p>
     <a href="https://github.com/GhaffariZ/ClaudeManager/actions/workflows/release.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/GhaffariZ/ClaudeManager/release.yml?style=flat-square&label=Build%20%26%20Release" alt="Build Status" />
     </a>
     <a href="https://github.com/GhaffariZ/ClaudeManager/releases">
-      <img src="https://img.shields.io/github/v/release/GhaffariZ/ClaudeManager?style=flat-square&color=10B981" alt="Latest Release" />
+      <img src="https://img.shields.io/github/v/release/GhaffariZ/ClaudeManager?style=flat-square&color=D97757" alt="Latest Release" />
     </a>
-    <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square" alt=".NET 10" />
-    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square" alt="Cross-Platform" />
+    <img src="https://img.shields.io/badge/.NET-10.0-1E1C1A?style=flat-square&logo=dotnet" alt=".NET 10" />
+    <img src="https://img.shields.io/badge/RAM-~14%20MB%20Idle-6EE7B7?style=flat-square" alt="Low Memory Footprint" />
+    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-D97757?style=flat-square" alt="Cross-Platform" />
     <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" />
+      <img src="https://img.shields.io/badge/License-MIT-FAF6F0?style=flat-square" alt="MIT License" />
     </a>
   </p>
 </div>

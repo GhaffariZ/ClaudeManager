@@ -26,7 +26,7 @@ internal static class InteractiveMenu
 
             var snap = await AnsiConsole.Status()
                 .Spinner(Spinner.Known.Dots)
-                .SpinnerStyle(Style.Parse("deepskyblue1"))
+                .SpinnerStyle(Style.Parse("#D97757"))
                 .StartAsync("Checking VPN, ipcheck.ing Geo-IP, and Claude status...", _ =>
                     manager.GetStatusAsync(configPath, sampleJobs: true))
                 .ConfigureAwait(false);
@@ -39,13 +39,16 @@ internal static class InteractiveMenu
                 lastOutcome = null;
             }
 
+            // Reclaim temporary startup/HTTP allocations while waiting on idle user input
+            GC.Collect(2, GCCollectionMode.Optimized, blocking: false);
+
             var choices = BuildMenuChoices(snap);
             var selected = AnsiConsole.Prompt(
                 new SelectionPrompt<string>()
-                    .Title("[bold white]Choose an action[/] [grey](Up/Down arrows + Enter, or type 1-7)[/]")
+                    .Title("[bold #FAF6F0]Choose an action[/] [grey62](Up/Down arrows + Enter, or type 1-7)[/]")
                     .PageSize(10)
                     .EnableSearch()
-                    .HighlightStyle(new Style(Color.SpringGreen2, decoration: Decoration.Bold))
+                    .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
                     .AddChoices(choices));
 
             if (selected.StartsWith("1.", StringComparison.Ordinal))
@@ -150,7 +153,7 @@ internal static class InteractiveMenu
     {
         if (!Console.IsOutputRedirected) AnsiConsole.Clear();
         StatusRenderer.RenderBanner();
-        AnsiConsole.MarkupLine("[bold deepskyblue1]Watch Guard Active[/] — Monitoring VPN & Geo-IP continuously. Press [bold white]Q[/] or [bold white]Esc[/] to return to menu.\n");
+        AnsiConsole.MarkupLine("[bold #D97757]✳ Watch Guard Active[/] [grey62]— Monitoring VPN & Geo-IP continuously. Press[/] [bold #FAF6F0]Q[/] [grey62]or[/] [bold #FAF6F0]Esc[/] [grey62]to return to menu.[/]\n");
 
         using var cts = new CancellationTokenSource();
         var keyMonitor = Task.Run(async () =>
@@ -173,7 +176,7 @@ internal static class InteractiveMenu
         var guard = new WatchGuardService(manager);
         var table = new Table()
             .Border(TableBorder.Rounded)
-            .BorderColor(Color.DeepSkyBlue1)
+            .BorderColor(StatusRenderer.WarmStone)
             .Expand()
             .AddColumn("Time")
             .AddColumn("State")
@@ -188,10 +191,10 @@ internal static class InteractiveMenu
                 {
                     var ts = DateTime.Now.ToString("HH:mm:ss");
                     var stateColor = tick.EmergencyTriggered
-                        ? "red1"
+                        ? "#F87171"
                         : tick.Status.OverallState == OverallSafetyState.RunningProtected
-                            ? "springgreen2"
-                            : "deepskyblue1";
+                            ? "#6EE7B7"
+                            : "#D97757";
                     var geo = $"{tick.Status.Safety.CountryCode ?? "?"} ({tick.Status.Safety.PublicIpv4 ?? "-"})";
 
                     if (table.Rows.Count >= 12) table.RemoveRow(0);
@@ -201,6 +204,7 @@ internal static class InteractiveMenu
                         Markup.Escape(geo),
                         Markup.Escape(tick.Note));
                     ctx.Refresh();
+                    GC.Collect(2, GCCollectionMode.Optimized, blocking: false);
                     return Task.CompletedTask;
                 }, configPath, cts.Token).ConfigureAwait(false);
             }).ConfigureAwait(false);
@@ -227,10 +231,10 @@ internal static class InteractiveMenu
 
             var summary = new Table()
                 .Border(TableBorder.Rounded)
-                .BorderColor(Color.Grey27)
+                .BorderColor(StatusRenderer.WarmStone)
                 .Expand()
-                .AddColumn("Setting")
-                .AddColumn("Value");
+                .AddColumn("[bold #D97757]Setting[/]")
+                .AddColumn("[bold #FAF6F0]Value[/]");
 
             summary.AddRow("Country Mode", cfg.CountryPolicy.Mode.ToString());
             summary.AddRow("Blocked Countries", string.Join(", ", cfg.CountryPolicy.BlockedCountries));
@@ -246,7 +250,8 @@ internal static class InteractiveMenu
 
             var pick = AnsiConsole.Prompt(
                 new SelectionPrompt<string>()
-                    .Title("[bold white]Edit setting[/]")
+                    .Title("[bold #FAF6F0]Edit setting[/]")
+                    .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
                     .AddChoices(
                         "Toggle Blocklist / Allowlist Mode",
                         "Edit Blocked Countries",

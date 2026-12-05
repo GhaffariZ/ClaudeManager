@@ -12,7 +12,10 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
-    <Version>1.1.0</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <Version>1.2.0</Version>
     <Authors>GhaffariZ</Authors>
     <Product>ClaudeManager</Product>
     <Description>Cross-platform VPN-gated launcher, live guard, and teardown manager for Claude Desktop.</Description>

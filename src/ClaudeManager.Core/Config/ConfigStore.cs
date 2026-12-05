@@ -7,12 +7,6 @@ namespace ClaudeManager.Core.Config;
 /// </summary>
 public sealed class ConfigStore
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNameCaseInsensitive = true
-    };
-
     public static string ResolvePath(string? overridePath = null)
     {
         if (!string.IsNullOrWhiteSpace(overridePath))
@@ -41,7 +35,7 @@ public sealed class ConfigStore
         }
 
         await using var stream = File.OpenRead(resolved);
-        var loaded = await JsonSerializer.DeserializeAsync<AppConfig>(stream, JsonOptions, cancellationToken)
+        var loaded = await JsonSerializer.DeserializeAsync(stream, AppJsonContext.Default.AppConfig, cancellationToken)
             .ConfigureAwait(false);
         return Normalize(loaded ?? AppConfig.CreateDefault());
     }
@@ -56,7 +50,7 @@ public sealed class ConfigStore
         }
 
         var normalized = Normalize(config);
-        var json = JsonSerializer.Serialize(normalized, JsonOptions);
+        var json = JsonSerializer.Serialize(normalized, AppJsonContext.Default.AppConfig);
         await File.WriteAllTextAsync(resolved, json + Environment.NewLine, cancellationToken).ConfigureAwait(false);
     }
 
