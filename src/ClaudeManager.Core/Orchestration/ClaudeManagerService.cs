@@ -26,17 +26,26 @@ public sealed class ClaudeManagerService(
     public async Task<ManagerStatusSnapshot> GetStatusAsync(
         string? configPath = null,
         bool sampleJobs = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        await GetStatusInternalAsync(configPath, sampleJobs, bypassGeoCache: false, cancellationToken).ConfigureAwait(false);
+
+    private async Task<ManagerStatusSnapshot> GetStatusInternalAsync(
+        string? configPath,
+        bool sampleJobs,
+        bool bypassGeoCache,
+        CancellationToken cancellationToken)
     {
         var config = await configStore.LoadAsync(configPath, cancellationToken).ConfigureAwait(false);
 
-        var networkTask = platform.InspectNetworkAsync(config, cancellationToken);
-        var geoTask = geoClient.CheckAsync(config, cancellationToken);
+        var network = await platform.InspectNetworkAsync(config, cancellationToken).ConfigureAwait(false);
+        var fingerprint = BuildNetworkFingerprint(network);
+
+        var geoTask = geoClient.CheckAsync(config, fingerprint, bypassGeoCache, cancellationToken);
         var runtimeTask = platform.InspectRuntimeAsync(config, sampleActivity: false, cancellationToken);
 
-        await Task.WhenAll(networkTask, geoTask, runtimeTask).ConfigureAwait(false);
+        await Task.WhenAll(geoTask, runtimeTask).ConfigureAwait(false);
 
-        var safety = safetyGuard.Evaluate(networkTask.Result, geoTask.Result, config);
+        var safety = safetyGuard.Evaluate(network, geoTask.Result, config);
         var runtime = runtimeTask.Result;
         ActivityReport? activity = null;
 
@@ -52,7 +61,8 @@ public sealed class ClaudeManagerService(
         string? configPath = null,
         CancellationToken cancellationToken = default)
     {
-        var status = await GetStatusAsync(configPath, sampleJobs: false, cancellationToken).ConfigureAwait(false);
+        var status = await GetStatusInternalAsync(configPath, sampleJobs: false, bypassGeoCache: true, cancellationToken)
+            .ConfigureAwait(false);
         if (status.Safety.Verdict == SafetyVerdict.Blocked)
         {
             return new OperationOutcome(
@@ -207,5 +217,16 @@ public sealed class ClaudeManagerService(
             Runtime: runtime,
             Activity: activity,
             CapturedAtUtc: DateTimeOffset.UtcNow);
+    }
+
+    private static string BuildNetworkFingerprint(NetworkSnapshot network)
+    {
+        var vpns = string.Join("|", network.ActiveVpnAdapters
+            .OrderBy(a => a.Name, StringComparer.Ordinal)
+            .Select(a => $"{a.Name}:{string.Join(",", a.UnicastIps.OrderBy(i => i, StringComparer.Ordinal))}"));
+        var proxy = network.SystemProxy.IsEnabled
+            ? $"{network.SystemProxy.ProxyServer ?? ""}:{network.SystemProxy.AutoConfigUrl ?? ""}"
+            : "none";
+        return $"{vpns}#{proxy}";
     }
 }

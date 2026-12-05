@@ -16,7 +16,7 @@ internal static class StatusRenderer
 
     public static void RenderBanner()
     {
-        var rule = new Rule("[bold #D97757]✳ ClaudeManager[/] [grey62]v1.2.0 • Claude Desktop VPN & Teardown Guard[/]")
+        var rule = new Rule("[bold #D97757]✳ ClaudeManager[/] [grey62]v1.2.1 • Claude Desktop VPN & Teardown Guard[/]")
         {
             Justification = Justify.Left,
             Style = new Style(WarmStone)
@@ -75,7 +75,7 @@ internal static class StatusRenderer
                 : $"[#6EE7B7]{Markup.Escape(snap.Safety.CountryCode)} • {Markup.Escape(snap.Safety.CountryName ?? "-")}[/]";
 
         var providerTag = snap.Safety.UsedFallback
-            ? $"[#F59E0B]Fallback ({Markup.Escape(snap.Safety.PrimaryProvider ?? "Failed")})[/]"
+            ? $"[grey62]Fallback ({Markup.Escape(snap.Safety.PrimaryProvider ?? "Failed")})[/]"
             : $"[grey62]{Markup.Escape(snap.Safety.PrimaryProvider ?? "ipcheck.ing")}[/]";
 
         grid.AddRow(

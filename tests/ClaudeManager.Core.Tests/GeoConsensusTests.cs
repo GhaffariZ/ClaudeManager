@@ -132,4 +132,27 @@ public class GeoConsensusTests
 
         Assert.Equal(SafetyVerdict.Blocked, report.Verdict);
     }
+
+    [Fact]
+    public void FallbackConsensusSucceedsAfter429_ReturnsSafeWithoutWarningBanner()
+    {
+        var guard = new SafetyGuardService();
+        var cfg = AppConfig.CreateDefault();
+        var geo = new GeoCheckBatch(
+            Probes:
+            [
+                new GeoProbeResult("ipcheck.ing", false, null, 0, null, null, null, "HTTP 429"),
+                new GeoProbeResult("Cloudflare Trace", true, "146.70.255.10", 4, "AE", null, null, null),
+                new GeoProbeResult("ipwho.is", true, "146.70.255.10", 4, "AE", "United Arab Emirates", null, null)
+            ],
+            UsedFallback: true,
+            PrimaryError: "HTTP 429",
+            Ipv6Check: new Ipv6CheckResult(Ipv6LeakStatus.NoLeak, null, null, "No IPv6"));
+
+        var report = guard.Evaluate(SafeTunNetwork(), geo, cfg);
+
+        Assert.Equal(SafetyVerdict.Safe, report.Verdict);
+        Assert.Equal("AE", report.CountryCode);
+        Assert.Empty(report.Warnings);
+    }
 }

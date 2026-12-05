@@ -104,4 +104,55 @@ public class PrimaryFirstGeoIpClientTests
 
         Assert.Equal(Ipv6LeakStatus.NoLeak, batch.Ipv6Check.Status);
     }
+
+    [Fact]
+    public async Task WhenIpCheckIngReturns429_CooldownSkipsPrimaryOnImmediateNextCheck()
+    {
+        var ipCheckCalls = 0;
+        var http = new FakeHttpEndpointClient((uri, forceV6) =>
+        {
+            if (forceV6) throw new HttpRequestException("No IPv6", new SocketException((int)SocketError.NetworkUnreachable));
+            if (uri.Host.Contains("ipcheck.ing"))
+            {
+                ipCheckCalls++;
+                return (429, "Too Many Requests");
+            }
+            if (uri.Host == "1.1.1.1") return (200, "ip=146.70.255.10\nloc=AE\n");
+            if (uri.Host == "ipwho.is") return (200, """{"success":true,"ip":"146.70.255.10","country_code":"AE","country":"UAE"}""");
+            if (uri.Host == "api.country.is") return (200, """{"ip":"146.70.255.10","country":"AE"}""");
+            return (500, "");
+        });
+
+        var client = new PrimaryFirstGeoIpClient(http);
+        var cfg = AppConfig.CreateDefault();
+
+        var b1 = await client.CheckAsync(cfg, networkFingerprint: "fp1", bypassCache: true, CancellationToken.None);
+        var b2 = await client.CheckAsync(cfg, networkFingerprint: "fp1", bypassCache: true, CancellationToken.None);
+
+        Assert.True(b1.UsedFallback);
+        Assert.True(b2.UsedFallback);
+        Assert.Equal(1, ipCheckCalls);
+    }
+
+    [Fact]
+    public async Task CacheReusedWhenFingerprintMatches_AndInvalidatedWhenFingerprintChanges()
+    {
+        var calls = 0;
+        var http = new FakeHttpEndpointClient((uri, forceV6) =>
+        {
+            if (forceV6) throw new HttpRequestException("No IPv6", new SocketException((int)SocketError.NetworkUnreachable));
+            calls++;
+            return (200, """{"ip":"146.70.255.10","ip_version":4,"country":"United Arab Emirates","country_code":"AE"}""");
+        });
+
+        var client = new PrimaryFirstGeoIpClient(http);
+        var cfg = AppConfig.CreateDefault();
+
+        _ = await client.CheckAsync(cfg, networkFingerprint: "tun0:10.0.0.2", bypassCache: false, CancellationToken.None);
+        _ = await client.CheckAsync(cfg, networkFingerprint: "tun0:10.0.0.2", bypassCache: false, CancellationToken.None);
+        Assert.Equal(1, calls);
+
+        _ = await client.CheckAsync(cfg, networkFingerprint: "tun0:10.0.0.3", bypassCache: false, CancellationToken.None);
+        Assert.Equal(2, calls);
+    }
 }

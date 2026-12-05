@@ -61,15 +61,11 @@ public sealed class SafetyGuardService
         }
         else
         {
-            if (geo.UsedFallback)
-            {
-                warnings.Add($"Primary ipcheck.ing unavailable ({geo.PrimaryError}); used fallback consensus.");
-            }
-
             if (succeeded.Length < config.NetworkPolicy.FallbackMinConsensus)
             {
                 blocks.Add(
-                    $"Insufficient Geo-IP consensus: {succeeded.Length}/{config.NetworkPolicy.FallbackMinConsensus} providers succeeded.");
+                    $"Insufficient Geo-IP consensus: {succeeded.Length}/{config.NetworkPolicy.FallbackMinConsensus} providers succeeded" +
+                    (geo.UsedFallback && !string.IsNullOrWhiteSpace(geo.PrimaryError) ? $" (ipcheck.ing: {geo.PrimaryError})." : "."));
             }
             else
             {

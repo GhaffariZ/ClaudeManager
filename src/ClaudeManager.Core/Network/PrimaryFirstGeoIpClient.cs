@@ -7,12 +7,18 @@ namespace ClaudeManager.Core.Network;
 public interface IGeoIpClient
 {
     Task<GeoCheckBatch> CheckAsync(AppConfig config, CancellationToken cancellationToken);
+
+    Task<GeoCheckBatch> CheckAsync(
+        AppConfig config,
+        string? networkFingerprint,
+        bool bypassCache,
+        CancellationToken cancellationToken) => CheckAsync(config, cancellationToken);
 }
 
 /// <summary>
 /// Queries lite.ipcheck.ing exclusively as primary Geo-IP provider; calls fallback providers
-/// only when ipcheck.ing fails (or when StrictMultiSource is explicitly configured).
-/// Runs a parallel IPv6 leak probe when enabled.
+/// only when ipcheck.ing fails (or during rate-limit cooldown / StrictMultiSource).
+/// Caches recent results for 20s while the local VPN/proxy fingerprint is unchanged.
 /// </summary>
 public sealed class PrimaryFirstGeoIpClient(IHttpEndpointClient http) : IGeoIpClient
 {
@@ -22,41 +28,103 @@ public sealed class PrimaryFirstGeoIpClient(IHttpEndpointClient http) : IGeoIpCl
     internal static readonly Uri CountryIsUri = new("https://api.country.is/");
     internal static readonly Uri CloudflareTraceV6Uri = new("https://[2606:4700:4700::1111]/cdn-cgi/trace");
 
-    public async Task<GeoCheckBatch> CheckAsync(AppConfig config, CancellationToken cancellationToken)
-    {
-        var timeout = TimeSpan.FromMilliseconds(config.NetworkPolicy.HttpTimeoutMs);
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan RateLimitCooldown = TimeSpan.FromSeconds(90);
 
+    private readonly object _gate = new();
+    private GeoCheckBatch? _cachedBatch;
+    private string? _cachedFingerprint;
+    private DateTimeOffset _cacheExpiresUtc;
+    private DateTimeOffset _primaryCooldownUntilUtc;
+
+    public Task<GeoCheckBatch> CheckAsync(AppConfig config, CancellationToken cancellationToken) =>
+        CheckAsync(config, networkFingerprint: null, bypassCache: true, cancellationToken);
+
+    public async Task<GeoCheckBatch> CheckAsync(
+        AppConfig config,
+        string? networkFingerprint,
+        bool bypassCache,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTimeOffset.UtcNow;
+        bool skipPrimaryCooldown;
+
+        lock (_gate)
+        {
+            if (!bypassCache &&
+                _cachedBatch is not null &&
+                now < _cacheExpiresUtc &&
+                string.Equals(_cachedFingerprint, networkFingerprint, StringComparison.Ordinal))
+            {
+                return _cachedBatch;
+            }
+
+            skipPrimaryCooldown = now < _primaryCooldownUntilUtc;
+        }
+
+        var timeout = TimeSpan.FromMilliseconds(config.NetworkPolicy.HttpTimeoutMs);
         var ipv6Task = config.NetworkPolicy.CheckIpv6Leak
             ? ProbeIpv6LeakAsync(timeout, cancellationToken)
             : Task.FromResult(new Ipv6CheckResult(Ipv6LeakStatus.NotChecked, null, null, "IPv6 leak check disabled"));
 
-        var primary = await ProbeSingleAsync("ipcheck.ing", IpCheckIngUri, GeoIpPayloads.ParseIpCheckIng, timeout, cancellationToken)
-            .ConfigureAwait(false);
+        GeoProbeResult primary;
+        if (skipPrimaryCooldown && config.NetworkPolicy.GeoStrategy == GeoStrategyMode.PrimaryFirstWithFallback)
+        {
+            primary = new GeoProbeResult("ipcheck.ing", false, null, 0, null, null, null, "HTTP 429 (cooldown)");
+        }
+        else
+        {
+            primary = await ProbeSingleAsync("ipcheck.ing", IpCheckIngUri, GeoIpPayloads.ParseIpCheckIng, timeout, cancellationToken)
+                .ConfigureAwait(false);
 
+            if (!primary.Success && primary.Error?.Contains("429", StringComparison.Ordinal) == true)
+            {
+                lock (_gate)
+                {
+                    _primaryCooldownUntilUtc = DateTimeOffset.UtcNow.Add(RateLimitCooldown);
+                }
+            }
+        }
+
+        GeoCheckBatch result;
         if (config.NetworkPolicy.GeoStrategy == GeoStrategyMode.PrimaryFirstWithFallback && primary.Success)
         {
             var ipv6 = await ipv6Task.ConfigureAwait(false);
-            return new GeoCheckBatch([primary], UsedFallback: false, PrimaryError: null, ipv6);
+            result = new GeoCheckBatch([primary], UsedFallback: false, PrimaryError: null, ipv6);
+        }
+        else
+        {
+            var fallbackTasks = new[]
+            {
+                ProbeSingleAsync("Cloudflare Trace", CloudflareTraceUri, body => GeoIpPayloads.ParseCloudflareTrace("Cloudflare Trace", body), timeout, cancellationToken),
+                ProbeSingleAsync("ipwho.is", IpWhoIsUri, GeoIpPayloads.ParseIpWhoIs, timeout, cancellationToken),
+                ProbeSingleAsync("api.country.is", CountryIsUri, GeoIpPayloads.ParseCountryIs, timeout, cancellationToken)
+            };
+
+            var fallbacks = await Task.WhenAll(fallbackTasks).ConfigureAwait(false);
+            var ipv6Result = await ipv6Task.ConfigureAwait(false);
+
+            var probes = new List<GeoProbeResult> { primary };
+            probes.AddRange(fallbacks);
+
+            result = new GeoCheckBatch(
+                Probes: probes,
+                UsedFallback: config.NetworkPolicy.GeoStrategy == GeoStrategyMode.PrimaryFirstWithFallback,
+                PrimaryError: primary.Success ? null : primary.Error,
+                Ipv6Check: ipv6Result);
         }
 
-        var fallbackTasks = new[]
+        if (networkFingerprint is not null && result.Probes.Any(p => p.Success))
         {
-            ProbeSingleAsync("Cloudflare Trace", CloudflareTraceUri, body => GeoIpPayloads.ParseCloudflareTrace("Cloudflare Trace", body), timeout, cancellationToken),
-            ProbeSingleAsync("ipwho.is", IpWhoIsUri, GeoIpPayloads.ParseIpWhoIs, timeout, cancellationToken),
-            ProbeSingleAsync("api.country.is", CountryIsUri, GeoIpPayloads.ParseCountryIs, timeout, cancellationToken)
-        };
+            lock (_gate)
+            {
+                _cachedBatch = result;
+                _cachedFingerprint = networkFingerprint;
+                _cacheExpiresUtc = DateTimeOffset.UtcNow.Add(CacheTtl);
+            }
+        }
 
-        var fallbacks = await Task.WhenAll(fallbackTasks).ConfigureAwait(false);
-        var ipv6Result = await ipv6Task.ConfigureAwait(false);
-
-        var probes = new List<GeoProbeResult> { primary };
-        probes.AddRange(fallbacks);
-
-        return new GeoCheckBatch(
-            Probes: probes,
-            UsedFallback: config.NetworkPolicy.GeoStrategy == GeoStrategyMode.PrimaryFirstWithFallback,
-            PrimaryError: primary.Success ? null : primary.Error,
-            Ipv6Check: ipv6Result);
+        return result;
     }
 
     private async Task<GeoProbeResult> ProbeSingleAsync(
