@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="64" y1="36" x2="192" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="88" y1="68" x2="168" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#bgGrad)" stroke="#334155" stroke-width="4"/>
+  <path d="M128 38L198 66V124C198 170 168.4 206.4 128 220C87.6 206.4 58 170 58 124V66L128 38Z"
+        fill="#0B1324" stroke="url(#shieldGrad)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M128 60L178 80V122C178 156 156.6 184.2 128 195.8C99.4 184.2 78 156 78 122V80L128 60Z"
+        fill="#10B981" fill-opacity="0.12"/>
+  <path d="M104 126L120 142L154 106" stroke="url(#innerGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="79" r="6" fill="#38BDF8"/>
+</svg>

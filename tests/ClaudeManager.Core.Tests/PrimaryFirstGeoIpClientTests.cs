@@ -1,0 +1,107 @@
+using System.Net.Sockets;
+using ClaudeManager.Core.Config;
+using ClaudeManager.Core.Models;
+using ClaudeManager.Core.Network;
+using Xunit;
+
+namespace ClaudeManager.Core.Tests;
+
+public class PrimaryFirstGeoIpClientTests
+{
+    private sealed class FakeHttpEndpointClient(Func<Uri, bool, (int Status, string Body)> handler) : IHttpEndpointClient
+    {
+        public List<Uri> RequestedUris { get; } = [];
+
+        public Task<(int StatusCode, string Body)> GetAsync(Uri uri, bool forceIpv6, TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            RequestedUris.Add(uri);
+            return Task.FromResult(handler(uri, forceIpv6));
+        }
+    }
+
+    [Fact]
+    public async Task WhenIpCheckIngSucceeds_DoesNotCallFallbackProviders()
+    {
+        var http = new FakeHttpEndpointClient((uri, forceV6) =>
+        {
+            if (forceV6)
+            {
+                throw new HttpRequestException("No IPv6", new SocketException((int)SocketError.NetworkUnreachable));
+            }
+            if (uri.Host.Contains("ipcheck.ing"))
+            {
+                return (200, """{"ip":"146.70.255.7","ip_version":4,"country":"United Arab Emirates","country_code":"AE"}""");
+            }
+            throw new InvalidOperationException($"Fallback {uri} should not be called when ipcheck.ing succeeds!");
+        });
+
+        var client = new PrimaryFirstGeoIpClient(http);
+        var cfg = AppConfig.CreateDefault();
+
+        var batch = await client.CheckAsync(cfg, CancellationToken.None);
+
+        Assert.False(batch.UsedFallback);
+        Assert.Single(batch.Probes);
+        Assert.Equal("ipcheck.ing", batch.Probes[0].ProviderName);
+        Assert.Equal("AE", batch.Probes[0].CountryCode);
+        Assert.Equal(Ipv6LeakStatus.NoLeak, batch.Ipv6Check.Status);
+        Assert.DoesNotContain(http.RequestedUris, u => u.Host == "1.1.1.1" || u.Host == "ipwho.is" || u.Host == "api.country.is");
+    }
+
+    [Fact]
+    public async Task WhenIpCheckIngFails_AutomaticallyFallsBackToSecondaryProviders()
+    {
+        var http = new FakeHttpEndpointClient((uri, forceV6) =>
+        {
+            if (forceV6)
+            {
+                throw new HttpRequestException("No IPv6", new SocketException((int)SocketError.NetworkUnreachable));
+            }
+            if (uri.Host.Contains("ipcheck.ing"))
+            {
+                return (503, "Service Unavailable");
+            }
+            if (uri.Host == "1.1.1.1")
+            {
+                return (200, "ip=198.51.100.10\nloc=DE\n");
+            }
+            if (uri.Host == "ipwho.is")
+            {
+                return (200, """{"success":true,"ip":"198.51.100.10","country_code":"DE","country":"Germany"}""");
+            }
+            if (uri.Host == "api.country.is")
+            {
+                return (200, """{"ip":"198.51.100.10","country":"DE"}""");
+            }
+            return (500, "");
+        });
+
+        var client = new PrimaryFirstGeoIpClient(http);
+        var cfg = AppConfig.CreateDefault();
+
+        var batch = await client.CheckAsync(cfg, CancellationToken.None);
+
+        Assert.True(batch.UsedFallback);
+        Assert.NotNull(batch.PrimaryError);
+        Assert.Equal(3, batch.Probes.Count(p => p.Success));
+        Assert.All(batch.Probes.Where(p => p.Success), p => Assert.Equal("DE", p.CountryCode));
+    }
+
+    [Fact]
+    public async Task WhenIpv6SocketIsBlockedByFirewall_ReportsNoLeak()
+    {
+        var http = new FakeHttpEndpointClient((uri, forceV6) =>
+        {
+            if (forceV6)
+            {
+                throw new HttpRequestException("Access denied", new SocketException((int)SocketError.AccessDenied));
+            }
+            return (200, """{"ip":"146.70.255.16","ip_version":4,"country":"United Arab Emirates","country_code":"AE"}""");
+        });
+
+        var client = new PrimaryFirstGeoIpClient(http);
+        var batch = await client.CheckAsync(AppConfig.CreateDefault(), CancellationToken.None);
+
+        Assert.Equal(Ipv6LeakStatus.NoLeak, batch.Ipv6Check.Status);
+    }
+}

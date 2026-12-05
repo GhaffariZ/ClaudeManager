@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClaudeManager.Core/ClaudeManager.Core.csproj" />
+    <Project Path="src/ClaudeManager/ClaudeManager.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClaudeManager.Core.Tests/ClaudeManager.Core.Tests.csproj" />
+  </Folder>
+</Solution>
