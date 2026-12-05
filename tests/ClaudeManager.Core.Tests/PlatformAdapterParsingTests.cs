@@ -230,4 +230,44 @@ public class PlatformAdapterParsingTests : IDisposable
         Assert.False(report.IsBusy);
         Assert.Empty(report.Signals);
     }
+
+    [Theory]
+    [InlineData(2, true, "Automatic")]
+    [InlineData(3, false, "Manual")]
+    [InlineData(4, false, "Disabled")]
+    public void ResolveServiceStartup_UsesRegistryStartValueWhenAvailable(int regStart, bool expectedAuto, string expectedPrefix)
+    {
+        var (isAuto, label) = WindowsServiceStartupHelper.ResolveStartupState(scmIsAuto: true, registryStartValue: regStart);
+
+        Assert.Equal(expectedAuto, isAuto);
+        Assert.StartsWith(expectedPrefix, label, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ResolveServiceStartup_WhenRegistryUpdatedToManualBeforeReboot_DoesNotReportAutoStartRisk()
+    {
+        var (isAuto, label) = WindowsServiceStartupHelper.ResolveStartupState(scmIsAuto: true, registryStartValue: 3);
+
+        Assert.False(isAuto);
+        Assert.Contains("Reboot", label, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BuildHardenCommand_ForPackagedService_UsesRegistryInsteadOfScConfig()
+    {
+        var (exe, args) = WindowsServiceStartupHelper.BuildHardenCommand("CoworkVMService", isPackagedService: true);
+
+        Assert.Equal("reg.exe", exe);
+        Assert.Contains(@"HKLM\SYSTEM\CurrentControlSet\Services\CoworkVMService", args);
+        Assert.Contains("/v Start /t REG_DWORD /d 3 /f", args);
+    }
+
+    [Fact]
+    public void BuildHardenCommand_ForStandardService_UsesScConfig()
+    {
+        var (exe, args) = WindowsServiceStartupHelper.BuildHardenCommand("SomeService", isPackagedService: false);
+
+        Assert.Equal("sc.exe", exe);
+        Assert.Equal("config SomeService start= demand", args);
+    }
 }

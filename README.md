@@ -1,6 +1,6 @@
 <div align="center">
   <img src="assets/logo.svg" alt="ClaudeManager Logo" width="110" height="110" />
-  <h1>✳ ClaudeManager</h1>
+  <h1>◈ ClaudeManager</h1>
   <p><strong>Lightweight, Single-File Cross-Platform VPN Guard &amp; Safe Teardown Manager for Claude Desktop</strong></p>
   <p>
     <a href="https://github.com/GhaffariZ/ClaudeManager/actions/workflows/release.yml">

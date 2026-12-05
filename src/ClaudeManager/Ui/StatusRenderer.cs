@@ -28,7 +28,7 @@ internal static class StatusRenderer
             .AddColumn(new GridColumn().RightAligned());
 
         headerGrid.AddRow(
-            new Markup("[bold #D97757]✳ ClaudeManager[/] [grey62]v1.3.0[/]"),
+            new Markup("[bold #D97757]◈ ClaudeManager[/] [grey62]v1.3.1[/]"),
             new Markup($"[grey62]{Markup.Escape(modeLabel)}[/]"));
 
         AnsiConsole.Write(headerGrid);
@@ -214,7 +214,7 @@ internal static class StatusRenderer
             table.AddRow("[grey62]Service[/]", $"[{svcColor}]● {Markup.Escape(svc.Name)}: {Markup.Escape(svc.Status)}[/]");
             table.AddRow("[grey62]Startup[/]", svc.IsAutoStart
                 ? "[#F59E0B]● Auto-Start on Boot (!)[/]"
-                : "[#6EE7B7]● Manual (Safe)[/]");
+                : $"[#6EE7B7]● {Markup.Escape(svc.StartupMode)}[/]");
         }
 
         var jobValue = snap.Activity is null

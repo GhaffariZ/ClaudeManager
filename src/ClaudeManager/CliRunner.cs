@@ -120,7 +120,7 @@ internal static class CliRunner
                     cts.Cancel();
                 };
 
-                AnsiConsole.MarkupLine("[bold #D97757]✳ ClaudeManager Watch Guard active[/] (press Ctrl+C to stop)...");
+                AnsiConsole.MarkupLine("[bold #D97757]◈ ClaudeManager Watch Guard active[/] (press Ctrl+C to stop)...");
                 var guard = new WatchGuardService(manager);
                 try
                 {

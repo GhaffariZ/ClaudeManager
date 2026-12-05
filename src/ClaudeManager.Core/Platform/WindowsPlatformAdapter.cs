@@ -278,30 +278,63 @@ public sealed class WindowsPlatformAdapter : IPlatformAdapter
             return new OperationOutcome(true, 0, "Already Hardened", "CoworkVMService is already set to Manual/Disabled startup.");
         }
 
+        var isPackaged = IsPackagedService("CoworkVMService");
+        var (exe, args) = WindowsServiceStartupHelper.BuildHardenCommand("CoworkVMService", isPackaged);
+
         try
         {
-            using var proc = Process.Start(new ProcessStartInfo
+            var exitCode = await RunElevatedAsync(exe, args, cancellationToken).ConfigureAwait(false);
+            if (exitCode == 5 && exe.Equals("sc.exe", StringComparison.OrdinalIgnoreCase))
             {
-                FileName = "sc.exe",
-                Arguments = "config CoworkVMService start= demand",
-                UseShellExecute = true,
-                Verb = "runas",
-                WindowStyle = ProcessWindowStyle.Hidden
-            });
-            if (proc is null)
-            {
-                return new OperationOutcome(false, 3, "Elevation Cancelled", "Could not start sc.exe elevation prompt.");
+                var fallback = WindowsServiceStartupHelper.BuildHardenCommand("CoworkVMService", isPackagedService: true);
+                exe = fallback.Executable;
+                args = fallback.Arguments;
+                exitCode = await RunElevatedAsync(exe, args, cancellationToken).ConfigureAwait(false);
             }
 
-            await proc.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-            return proc.ExitCode == 0
-                ? new OperationOutcome(true, 0, "Boot Startup Hardened", "CoworkVMService changed to Manual (demand) startup. It will no longer start on boot before your VPN.")
-                : new OperationOutcome(false, 3, "Hardening Failed", $"sc.exe exited with code {proc.ExitCode}.");
+            if (exitCode != 0)
+            {
+                return new OperationOutcome(false, 3, "Hardening Failed", $"{exe} exited with code {exitCode}.");
+            }
+
+            var updatedStart = ReadServiceStartFromRegistry("CoworkVMService");
+            if (updatedStart == 3)
+            {
+                return new OperationOutcome(
+                    true,
+                    0,
+                    "Boot Startup Hardened",
+                    isPackaged
+                        ? "CoworkVMService set to Manual (Start=3) via Registry. Auto-start at Windows boot is disabled (takes full effect after reboot)."
+                        : "CoworkVMService changed to Manual (demand) startup. It will no longer start on boot before your VPN.");
+            }
+
+            return new OperationOutcome(false, 3, "Hardening Verification Failed",
+                $"Command completed, but Registry Start is still {updatedStart?.ToString() ?? "unreadable"}.");
         }
         catch (Exception ex)
         {
             return new OperationOutcome(false, 3, "Elevation Required", $"UAC prompt failed or cancelled: {ex.Message}");
         }
+    }
+
+    private static async Task<int> RunElevatedAsync(string fileName, string arguments, CancellationToken ct)
+    {
+        using var proc = Process.Start(new ProcessStartInfo
+        {
+            FileName = fileName,
+            Arguments = arguments,
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden
+        });
+        if (proc is null)
+        {
+            return -1;
+        }
+
+        await proc.WaitForExitAsync(ct).ConfigureAwait(false);
+        return proc.ExitCode;
     }
 
     private static ProxyInfo ReadWindowsProxy()
@@ -378,20 +411,55 @@ public sealed class WindowsPlatformAdapter : IPlatformAdapter
         {
             using var sc = new ServiceController("CoworkVMService");
             var status = sc.Status.ToString();
-            var startMode = sc.StartType.ToString();
+            var regStart = ReadServiceStartFromRegistry("CoworkVMService");
+            var (isAuto, startMode) = WindowsServiceStartupHelper.ResolveStartupState(
+                sc.StartType == ServiceStartMode.Automatic,
+                regStart);
+
             list.Add(new BackgroundServiceInfo(
                 Name: "CoworkVMService",
                 DisplayName: sc.DisplayName,
                 Status: status,
                 StartupMode: startMode,
                 IsRunning: sc.Status != ServiceControllerStatus.Stopped,
-                IsAutoStart: sc.StartType == ServiceStartMode.Automatic));
+                IsAutoStart: isAuto));
         }
         catch
         {
             // Service not present
         }
         return list;
+    }
+
+    private static int? ReadServiceStartFromRegistry(string serviceName)
+    {
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{serviceName}");
+            var val = key?.GetValue("Start");
+            return val is null ? null : Convert.ToInt32(val);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static bool IsPackagedService(string serviceName)
+    {
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{serviceName}");
+            if (key is null) return false;
+            if (key.GetValue("PackageFullName") is string pfn && !string.IsNullOrWhiteSpace(pfn)) return true;
+            var typeVal = key.GetValue("Type");
+            if (typeVal is not null && (Convert.ToInt32(typeVal) & 0x200) != 0) return true;
+        }
+        catch
+        {
+            // Assume non-packaged if unreadable
+        }
+        return false;
     }
 
     private static bool IsCoworkPipeActive()

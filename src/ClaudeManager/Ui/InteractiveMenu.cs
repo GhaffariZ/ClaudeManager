@@ -174,7 +174,7 @@ internal static class InteractiveMenu
         if (!Console.IsOutputRedirected) AnsiConsole.Clear();
         StatusRenderer.RenderBanner(cfg);
         AnsiConsole.MarkupLine(
-            $"[bold #D97757]✳ Watch Guard ● LIVE[/]  [grey62]Interval: {cfg.ClaudePolicy.WatchIntervalSeconds}s  •  Press[/] [bold #FAF6F0]Q[/] [grey62]or[/] [bold #FAF6F0]Esc[/] [grey62]to return to menu[/]\n");
+            $"[bold #D97757]◈ Watch Guard ● LIVE[/]  [grey62]Interval: {cfg.ClaudePolicy.WatchIntervalSeconds}s  •  Press[/] [bold #FAF6F0]Q[/] [grey62]or[/] [bold #FAF6F0]Esc[/] [grey62]to return to menu[/]\n");
 
         using var cts = new CancellationTokenSource();
         var keyMonitor = Task.Run(async () =>
