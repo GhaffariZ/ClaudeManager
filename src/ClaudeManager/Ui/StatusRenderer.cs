@@ -1,5 +1,6 @@
 using ClaudeManager.Core.Config;
 using ClaudeManager.Core.Models;
+using ClaudeManager.Core.Updates;
 using Spectre.Console;
 
 namespace ClaudeManager.Ui;
@@ -28,7 +29,7 @@ internal static class StatusRenderer
             .AddColumn(new GridColumn().RightAligned());
 
         headerGrid.AddRow(
-            new Markup("[bold #D97757]◈ ClaudeManager[/] [grey62]v1.3.1[/]"),
+            new Markup($"[bold #D97757]◈ ClaudeManager[/] [grey62]v{Markup.Escape(AppVersion.Current)}[/]"),
             new Markup($"[grey62]{Markup.Escape(modeLabel)}[/]"));
 
         AnsiConsole.Write(headerGrid);
@@ -127,6 +128,85 @@ internal static class StatusRenderer
             body += $"\n{signals}";
         }
 
+        var panel = new Panel(new Markup(body))
+        {
+            Border = BoxBorder.Rounded,
+            BorderStyle = new Style(color),
+            Padding = new Padding(2, 0),
+            Expand = true
+        };
+        AnsiConsole.Write(panel);
+    }
+
+    public static void RenderUpdateCheck(UpdateCheckResult check)
+    {
+        if (!check.Success)
+        {
+            var errPanel = new Panel(
+                new Markup($"[bold #F87171]✕ Update Check Failed[/]\n[#FAF6F0]{Markup.Escape(check.Error ?? "Unknown error")}[/]"))
+            {
+                Border = BoxBorder.Rounded,
+                BorderStyle = new Style(CoralDanger),
+                Padding = new Padding(2, 0),
+                Expand = true
+            };
+            AnsiConsole.Write(errPanel);
+            return;
+        }
+
+        var table = new Table()
+            .Border(TableBorder.None)
+            .HideHeaders()
+            .Expand()
+            .AddColumn(new TableColumn("K").Width(16).NoWrap())
+            .AddColumn(new TableColumn("V"));
+
+        table.AddRow("[grey62]Installed[/]", $"[#FAF6F0]v{Markup.Escape(check.CurrentVersion)}[/]");
+        var latestMarkup = check.IsUpdateAvailable
+            ? $"[bold #6EE7B7]v{Markup.Escape(check.LatestVersion ?? "?")} (Update available)[/]"
+            : $"[#6EE7B7]v{Markup.Escape(check.LatestVersion ?? "?")} (Up to date)[/]";
+        table.AddRow("[grey62]Latest Release[/]", latestMarkup);
+
+        if (check.PublishedAtUtc is not null)
+        {
+            table.AddRow("[grey62]Published[/]", $"[grey70]{check.PublishedAtUtc.Value.ToLocalTime():yyyy-MM-dd HH:mm}[/]");
+        }
+
+        if (!string.IsNullOrWhiteSpace(check.AssetName))
+        {
+            var sizeMb = check.AssetSizeBytes is > 0
+                ? $" ({check.AssetSizeBytes.Value / (1024d * 1024d):0.0} MB)"
+                : string.Empty;
+            table.AddRow("[grey62]Package[/]", $"[#D97757]{Markup.Escape(check.AssetName)}[/][grey54]{Markup.Escape(sizeMb)}[/]");
+        }
+
+        table.AddRow("[grey62]Verification[/]", check.ChecksumDownloadUrl is not null
+            ? "[#6EE7B7]● SHA256SUMS.txt available[/]"
+            : "[grey54]No checksum file attached[/]");
+
+        if (!string.IsNullOrWhiteSpace(check.ReleaseNotes))
+        {
+            table.AddRow("[grey62]Release Notes[/]", $"[grey78]{Markup.Escape(check.ReleaseNotes)}[/]");
+        }
+
+        var panel = new Panel(table)
+        {
+            Header = new PanelHeader(" [bold #D97757]GITHUB RELEASE UPDATE[/] "),
+            Border = BoxBorder.Rounded,
+            BorderStyle = new Style(check.IsUpdateAvailable ? SageSafe : WarmStone),
+            Padding = new Padding(1, 0),
+            Expand = true
+        };
+        AnsiConsole.Write(panel);
+    }
+
+    public static void RenderUpdateInstall(UpdateInstallResult result)
+    {
+        var color = result.Success ? SageSafe : CoralDanger;
+        var tagColor = result.Success ? "#6EE7B7" : "#F87171";
+        var symbol = result.Success ? "✓" : "✕";
+
+        var body = $"[bold {tagColor}]{symbol} {Markup.Escape(result.Title)}[/]\n[#FAF6F0]{Markup.Escape(result.Message)}[/]";
         var panel = new Panel(new Markup(body))
         {
             Border = BoxBorder.Rounded,

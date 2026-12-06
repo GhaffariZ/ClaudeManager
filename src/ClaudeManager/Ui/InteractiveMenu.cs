@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using ClaudeManager.Core.Config;
 using ClaudeManager.Core.Models;
 using ClaudeManager.Core.Orchestration;
+using ClaudeManager.Core.Updates;
 using Spectre.Console;
 
 namespace ClaudeManager.Ui;
@@ -13,6 +15,7 @@ internal enum MenuAction
     Refresh,
     Harden,
     Settings,
+    Update,
     Exit
 }
 
@@ -59,7 +62,7 @@ internal static class InteractiveMenu
             var options = BuildMenuOptions(snap);
             var selected = AnsiConsole.Prompt(
                 new SelectionPrompt<MenuOption>()
-                    .Title("[bold #FAF6F0]Select action[/] [grey54](Up/Down + Enter, or type 1-7)[/]")
+                    .Title("[bold #FAF6F0]Select action[/] [grey54](Up/Down + Enter, or type 1-8)[/]")
                     .PageSize(10)
                     .EnableSearch()
                     .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
@@ -96,6 +99,17 @@ internal static class InteractiveMenu
                     await RunSettingsMenuAsync(manager, configPath).ConfigureAwait(false);
                     break;
 
+                case MenuAction.Update:
+                {
+                    var relaunchExit = await RunInteractiveUpdateAsync(configPath, outcome => lastOutcome = outcome)
+                        .ConfigureAwait(false);
+                    if (relaunchExit is int code)
+                    {
+                        return code;
+                    }
+                    break;
+                }
+
                 case MenuAction.Exit:
                     AnsiConsole.MarkupLine("[grey62]Stay safe. Goodbye.[/]");
                     return 0;
@@ -125,7 +139,8 @@ internal static class InteractiveMenu
             new(MenuAction.Refresh, "[bold grey62]4.[/] [#FAF6F0]Refresh Status & Jobs[/]       [grey62]Re-check VPN, IP & active tasks[/]", "4 Refresh Status"),
             new(MenuAction.Harden, hardenLabel, "5 Fix Boot Auto-Start"),
             new(MenuAction.Settings, "[bold grey62]6.[/] [#FAF6F0]Settings & Country Rules[/]    [grey62]Edit blocklist/allowlist & watch rules[/]", "6 Settings"),
-            new(MenuAction.Exit, "[grey54]7. Exit[/]", "7 Exit")
+            new(MenuAction.Update, "[bold #D97757]7.[/] [#FAF6F0]Check & Install Updates[/]     [grey62]Check GitHub Releases & update binary[/]", "7 Check Install Updates"),
+            new(MenuAction.Exit, "[grey54]8. Exit[/]", "8 Exit")
         ];
     }
 
@@ -346,6 +361,114 @@ internal static class InteractiveMenu
                     return;
             }
         }
+    }
+
+    private static async Task<int?> RunInteractiveUpdateAsync(
+        string? configPath,
+        Action<OperationOutcome> setOutcome)
+    {
+        var updater = GitHubReleaseUpdater.CreateDefault();
+        var check = await AnsiConsole.Status()
+            .Spinner(Spinner.Known.Dots)
+            .SpinnerStyle(Style.Parse("#D97757"))
+            .StartAsync("Checking GitHub Releases for updates...", _ => updater.CheckForUpdateAsync())
+            .ConfigureAwait(false);
+
+        if (!check.Success)
+        {
+            setOutcome(new OperationOutcome(
+                Success: false,
+                ExitCode: 3,
+                Title: "Update Check Failed",
+                Message: check.Error ?? "Could not reach GitHub Releases."));
+            return null;
+        }
+
+        if (!check.IsUpdateAvailable)
+        {
+            setOutcome(new OperationOutcome(
+                Success: true,
+                ExitCode: 0,
+                Title: "Up to Date",
+                Message: $"ClaudeManager v{check.CurrentVersion} matches the latest GitHub release (v{check.LatestVersion})."));
+            return null;
+        }
+
+        AnsiConsole.WriteLine();
+        StatusRenderer.RenderUpdateCheck(check);
+        AnsiConsole.WriteLine();
+
+        var action = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title($"[bold #FAF6F0]Update to v{Markup.Escape(check.LatestVersion ?? "?")}?[/]")
+                .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
+                .AddChoices(
+                    $"Download, Verify SHA-256 & Install v{check.LatestVersion}",
+                    "Skip & Return to Menu"));
+
+        if (!action.StartsWith("Download", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var install = await AnsiConsole.Status()
+            .Spinner(Spinner.Known.Dots)
+            .SpinnerStyle(Style.Parse("#D97757"))
+            .StartAsync($"Downloading {check.AssetName} & verifying SHA-256...", _ =>
+                updater.DownloadAndInstallAsync(check))
+            .ConfigureAwait(false);
+
+        if (!install.Success)
+        {
+            setOutcome(new OperationOutcome(
+                Success: false,
+                ExitCode: install.ExitCode,
+                Title: install.Title,
+                Message: install.Message));
+            return null;
+        }
+
+        AnsiConsole.WriteLine();
+        StatusRenderer.RenderUpdateInstall(install);
+        AnsiConsole.WriteLine();
+
+        if (install.UpdatedOnDisk && !string.IsNullOrWhiteSpace(install.TargetExecutablePath))
+        {
+            var restart = AnsiConsole.Prompt(
+                new SelectionPrompt<string>()
+                    .Title("[bold #FAF6F0]Restart ClaudeManager now to run the updated version?[/]")
+                    .HighlightStyle(new Style(StatusRenderer.Terracotta, decoration: Decoration.Bold))
+                    .AddChoices(
+                        $"Restart Now (Launch v{check.LatestVersion})",
+                        "Continue (Restart Later)"));
+
+            if (restart.StartsWith("Restart", StringComparison.Ordinal))
+            {
+                var psi = new ProcessStartInfo(install.TargetExecutablePath)
+                {
+                    UseShellExecute = false
+                };
+                if (!string.IsNullOrWhiteSpace(configPath))
+                {
+                    psi.ArgumentList.Add("--config");
+                    psi.ArgumentList.Add(configPath);
+                }
+
+                using var child = Process.Start(psi);
+                if (child is not null)
+                {
+                    await child.WaitForExitAsync().ConfigureAwait(false);
+                    return child.ExitCode;
+                }
+            }
+        }
+
+        setOutcome(new OperationOutcome(
+            Success: true,
+            ExitCode: 0,
+            Title: install.Title,
+            Message: $"{install.Message} Restart ClaudeManager to use the updated binary."));
+        return null;
     }
 
     private static string[] SplitCodes(string raw) =>

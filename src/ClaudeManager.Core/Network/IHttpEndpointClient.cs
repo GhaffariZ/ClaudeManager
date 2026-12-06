@@ -10,6 +10,11 @@ public interface IHttpEndpointClient
         bool forceIpv6,
         TimeSpan timeout,
         CancellationToken cancellationToken);
+
+    Task<(int StatusCode, byte[] Body)> GetBytesAsync(
+        Uri uri,
+        TimeSpan timeout,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -32,10 +37,30 @@ public sealed class SystemHttpEndpointClient : IHttpEndpointClient
 
         using var req = new HttpRequestMessage(HttpMethod.Get, uri);
         req.Headers.UserAgent.ParseAdd("ClaudeManager/1.0");
+        if (uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            req.Headers.Accept.ParseAdd("application/vnd.github+json");
+        }
         using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseContentRead, cts.Token)
             .ConfigureAwait(false);
         var body = await resp.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
         return ((int)resp.StatusCode, body);
+    }
+
+    public async Task<(int StatusCode, byte[] Body)> GetBytesAsync(
+        Uri uri,
+        TimeSpan timeout,
+        CancellationToken cancellationToken)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cts.CancelAfter(timeout);
+
+        using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+        req.Headers.UserAgent.ParseAdd("ClaudeManager/1.0");
+        using var resp = await DefaultClient.SendAsync(req, HttpCompletionOption.ResponseContentRead, cts.Token)
+            .ConfigureAwait(false);
+        var bytes = await resp.Content.ReadAsByteArrayAsync(cts.Token).ConfigureAwait(false);
+        return ((int)resp.StatusCode, bytes);
     }
 
     private static HttpClient CreateClient(bool forceIpv6)

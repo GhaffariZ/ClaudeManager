@@ -12,7 +12,7 @@ import { useDetectedOs } from "@/lib/use-client-env"
 const METRICS = [
   { label: "Geo-IP sources", value: "4", note: "1 primary + 3 fallback" },
   { label: "Desktop platforms", value: "3", note: "Win · macOS · Linux" },
-  { label: "CI test coverage", value: "41", note: "Verified on push" },
+  { label: "CI test coverage", value: "48", note: "71 test cases" },
   { label: "Idle footprint", value: "14 MB", note: "Single .NET 10 binary" },
 ]
 

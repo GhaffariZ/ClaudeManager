@@ -98,7 +98,7 @@ Built with **.NET 10** and **Spectre.Console**, the interactive arrow-key termin
 ### Interactive Terminal Menu (Zero-Memorization)
 Download the single-file executable for your OS from [Releases](https://github.com/GhaffariZ/ClaudeManager/releases) and run **`ClaudeManager.exe`** (or `./ClaudeManager` on macOS/Linux) with no arguments to open the interactive arrow-key menu:
 - Live colored status cards (VPN adapter, `ipcheck.ing` Geo-IP, IPv6 leak check, Claude processes, `CoworkVMService`, active work)
-- Arrow-key actions for **Open Claude Safely**, **Safe Close for VPN Off**, **Watch Guard**, **Fix Boot Auto-Start**, and **Settings**
+- Arrow-key actions for **Open Claude Safely**, **Safe Close for VPN Off**, **Watch Guard**, **Fix Boot Auto-Start**, **Check & Install Updates**, and **Settings**
 
 ### CLI Subcommands (Same Single File)
 
@@ -118,6 +118,10 @@ ClaudeManager watch
 
 # Switch CoworkVMService startup to Manual (prompts UAC on Windows)
 ClaudeManager harden-service
+
+# Check GitHub Releases & update ClaudeManager itself (verifies SHA256SUMS.txt)
+ClaudeManager update --check
+ClaudeManager update --yes
 
 # View or initialize config.json
 ClaudeManager config show

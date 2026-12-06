@@ -17,6 +17,12 @@ public class PrimaryFirstGeoIpClientTests
             RequestedUris.Add(uri);
             return Task.FromResult(handler(uri, forceIpv6));
         }
+
+        public Task<(int StatusCode, byte[] Body)> GetBytesAsync(Uri uri, TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            RequestedUris.Add(uri);
+            return Task.FromResult((404, Array.Empty<byte>()));
+        }
     }
 
     [Fact]

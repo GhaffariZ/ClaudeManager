@@ -2,7 +2,7 @@ export type OsKey = "windows" | "macos" | "linux"
 export type ScreenKey = "dashboard" | "launch" | "teardown" | "blocked"
 export type GateSimKey = "ready" | "drop" | "blocked"
 
-export const RELEASE_TAG = "v1.3.1"
+export const RELEASE_TAG = "v1.3.2"
 export const REPO_URL = "https://github.com/GhaffariZ/ClaudeManager"
 export const RELEASE_BASE = `${REPO_URL}/releases/download/${RELEASE_TAG}`
 export const RELEASE_PAGE = `${REPO_URL}/releases/tag/${RELEASE_TAG}`
@@ -315,6 +315,10 @@ ClaudeManager watch
 
 # Switch CoworkVMService startup to Manual (prompts UAC on Windows)
 ClaudeManager harden-service
+
+# Check GitHub Releases & self-update binary (SHA-256 verified)
+ClaudeManager update --check
+ClaudeManager update --yes
 
 # Inspect or locate config.json
 ClaudeManager config show

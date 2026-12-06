@@ -1,4 +1,5 @@
 using System.Text;
+using ClaudeManager.Core.Updates;
 using ClaudeManager.Ui;
 using Spectre.Console;
 
@@ -8,6 +9,8 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        GitHubReleaseUpdater.CleanupStaleUpdateBackups(Environment.ProcessPath);
+
         try
         {
             Console.OutputEncoding = Encoding.UTF8;

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using ClaudeManager.Core.Config;
 using ClaudeManager.Core.Models;
 using ClaudeManager.Core.Orchestration;
+using ClaudeManager.Core.Updates;
 using ClaudeManager.Ui;
 using Spectre.Console;
 
@@ -19,6 +20,8 @@ internal static class CliRunner
         var flags = args.Skip(1).ToArray();
         var json = flags.Contains("--json", StringComparer.OrdinalIgnoreCase);
         var force = flags.Contains("--force", StringComparer.OrdinalIgnoreCase);
+        var yes = flags.Contains("--yes", StringComparer.OrdinalIgnoreCase) || flags.Contains("-y", StringComparer.OrdinalIgnoreCase);
+        var checkOnly = flags.Contains("--check", StringComparer.OrdinalIgnoreCase);
         var configPath = Program.ReadOption(flags, "--config");
 
         if (cmd is "-h" or "--help" or "help")
@@ -177,6 +180,83 @@ internal static class CliRunner
                 return 0;
             }
 
+            case "update":
+            case "check-update":
+            case "check-updates":
+            {
+                var updater = GitHubReleaseUpdater.CreateDefault();
+                var cfg = await manager.ConfigStore.LoadAsync(configPath).ConfigureAwait(false);
+                var check = json || Console.IsOutputRedirected
+                    ? await updater.CheckForUpdateAsync().ConfigureAwait(false)
+                    : await AnsiConsole.Status()
+                        .Spinner(Spinner.Known.Dots)
+                        .SpinnerStyle(Style.Parse("#D97757"))
+                        .StartAsync("Checking GitHub Releases for updates...", _ => updater.CheckForUpdateAsync())
+                        .ConfigureAwait(false);
+
+                var isCheckOnly = checkOnly || cmd is "check-update" or "check-updates";
+                if (isCheckOnly || !check.Success || !check.IsUpdateAvailable)
+                {
+                    if (json)
+                    {
+                        Console.WriteLine(JsonSerializer.Serialize(check, AppJsonContext.Default.UpdateCheckResult));
+                    }
+                    else
+                    {
+                        StatusRenderer.RenderBanner(cfg);
+                        StatusRenderer.RenderUpdateCheck(check);
+                    }
+                    return check.Success ? 0 : 3;
+                }
+
+                if (!yes)
+                {
+                    if (Console.IsInputRedirected)
+                    {
+                        if (json)
+                        {
+                            Console.WriteLine(JsonSerializer.Serialize(check, AppJsonContext.Default.UpdateCheckResult));
+                        }
+                        else
+                        {
+                            StatusRenderer.RenderBanner(cfg);
+                            StatusRenderer.RenderUpdateCheck(check);
+                            AnsiConsole.MarkupLine("[#F59E0B]Run 'ClaudeManager update --yes' to download and install cleanly.[/]");
+                        }
+                        return 0;
+                    }
+
+                    StatusRenderer.RenderBanner(cfg);
+                    StatusRenderer.RenderUpdateCheck(check);
+                    AnsiConsole.WriteLine();
+                    if (!AnsiConsole.Confirm($"Download, verify SHA-256, and install ClaudeManager v{check.LatestVersion}?"))
+                    {
+                        AnsiConsole.MarkupLine("[grey62]Update cancelled.[/]");
+                        return 0;
+                    }
+                }
+
+                var install = json || Console.IsOutputRedirected
+                    ? await updater.DownloadAndInstallAsync(check).ConfigureAwait(false)
+                    : await AnsiConsole.Status()
+                        .Spinner(Spinner.Known.Dots)
+                        .SpinnerStyle(Style.Parse("#D97757"))
+                        .StartAsync($"Downloading {check.AssetName} & verifying SHA-256...", _ =>
+                            updater.DownloadAndInstallAsync(check))
+                        .ConfigureAwait(false);
+
+                if (json)
+                {
+                    Console.WriteLine(JsonSerializer.Serialize(install, AppJsonContext.Default.UpdateInstallResult));
+                }
+                else
+                {
+                    StatusRenderer.RenderUpdateInstall(install);
+                }
+
+                return install.ExitCode;
+            }
+
             default:
                 Console.Error.WriteLine($"Unknown command '{args[0]}'. Run 'ClaudeManager --help' for usage.");
                 return 3;
@@ -217,11 +297,14 @@ internal static class CliRunner
           ClaudeManager close [--force]  Check for active Claude jobs, close Claude, stop services, and verify clean
           ClaudeManager watch            Monitor VPN continuously and auto-close Claude if VPN drops
           ClaudeManager harden-service   Set background startup (e.g. CoworkVMService) to Manual
+          ClaudeManager update           Check GitHub Releases & update ClaudeManager binary (--check, --yes)
           ClaudeManager config [show|path|init]
 
         Options:
           --json                         Output structured JSON for automation scripts
           --force                        Skip active-job warning during close
+          --check                        Check for updates without modifying files
+          --yes, -y                      Install update without interactive confirmation
           --config <path>                Override config.json location
         """);
     }
