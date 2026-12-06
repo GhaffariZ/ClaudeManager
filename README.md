@@ -3,6 +3,9 @@
   <h1>◈ ClaudeManager</h1>
   <p><strong>Lightweight, Single-File Cross-Platform VPN Guard &amp; Safe Teardown Manager for Claude Desktop</strong></p>
   <p>
+    <a href="https://ghaffariz.github.io/ClaudeManager/">
+      <img src="https://img.shields.io/badge/Website-Live%20Landing%20Page-E5AC82?style=flat-square" alt="Live Website" />
+    </a>
     <a href="https://github.com/GhaffariZ/ClaudeManager/actions/workflows/release.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/GhaffariZ/ClaudeManager/release.yml?style=flat-square&label=Build%20%26%20Release" alt="Build Status" />
     </a>
@@ -15,6 +18,15 @@
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-FAF6F0?style=flat-square" alt="MIT License" />
     </a>
+  </p>
+  <p>
+    <strong><a href="https://ghaffariz.github.io/ClaudeManager/">Visit Landing Page →</a></strong>
+    &nbsp;·&nbsp;
+    <a href="https://ghaffariz.github.io/ClaudeManager/#quick-start">Quick Start</a>
+    &nbsp;·&nbsp;
+    <a href="https://ghaffariz.github.io/ClaudeManager/#download">Downloads</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/GhaffariZ/ClaudeManager/releases">GitHub Releases</a>
   </p>
 </div>
 

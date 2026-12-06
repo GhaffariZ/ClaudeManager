@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('cm-theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>ClaudeManager — Safe to open. Safe to disconnect.</title>
+  <meta name="description" content="Lightweight, single-file VPN guard and safe-teardown manager for Claude Desktop across Windows, macOS, and Linux. Verifies tunnel, Geo-IP, and IPv6 before launch and proves teardown before VPN off.">
+  <meta property="og:title" content="ClaudeManager — Safe to open. Safe to disconnect.">
+  <meta property="og:description" content="Single-file .NET 10 VPN launch gate, IPv6 leak probe, job-aware Safe Close, Watch Guard, and UAC boot hardening for Claude Desktop.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ghaffariz.github.io/ClaudeManager/">
+  <meta property="og:image" content="https://ghaffariz.github.io/ClaudeManager/assets/screenshots/dashboard-menu.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="alternate icon" type="image/png" href="./assets/icon.png">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ClaudeManager home">
+        <img class="brand-mark" src="./assets/logo.svg" alt="" width="30" height="30">
+        <span class="brand-text">
+          <span class="brand-name">ClaudeManager</span>
+          <span class="brand-sub">VPN Guard · v1.3.1</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="#quick-start">Quick Start</a>
+        <a href="#screenshots">Screens</a>
+        <a href="#controls">Controls</a>
+        <a href="#compare">Why Guard</a>
+        <a href="#download">Download</a>
+        <a href="#cli">CLI</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="pill-btn pill-btn--ghost pill-btn--sm" href="https://github.com/GhaffariZ/ClaudeManager" target="_blank" rel="noreferrer">
+          <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+            <path d="M9 18c-4.51 2-5-2-7-2"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button type="button" class="theme-toggle pill-btn pill-btn--ghost pill-btn--icon" id="theme-toggle" aria-label="Switch to light theme" title="Toggle light or dark theme">
+          <svg class="icon-svg icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg class="icon-svg icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <a class="pill-btn pill-btn--accent pill-btn--sm header-cta" href="#download">
+          <span>Download v1.3.1</span>
+        </a>
+
+        <button type="button" class="nav-toggle pill-btn pill-btn--ghost pill-btn--icon" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <svg class="icon-svg icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/>
+          </svg>
+          <svg class="icon-svg icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <nav aria-label="Mobile">
+        <a href="#quick-start">Quick Start</a>
+        <a href="#screenshots">Live Screens</a>
+        <a href="#controls">Core Controls</a>
+        <a href="#compare">Why Guard</a>
+        <a href="#download">Download Builds</a>
+        <a href="#cli">CLI &amp; Config</a>
+        <a href="https://github.com/GhaffariZ/ClaudeManager" target="_blank" rel="noreferrer">View on GitHub</a>
+        <a class="mobile-nav__cta" href="#download">Download v1.3.1</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <svg class="hero-ribbon" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMin slice" fill="none">
+          <defs>
+            <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1440" y2="760" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D97757" stop-opacity="0.14"/>
+              <stop offset="50%" stop-color="#E5AC82" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#D97757" stop-opacity="0.14"/>
+            </linearGradient>
+          </defs>
+          <path id="ribbon-left" d="M 165 20 C 65 170, 115 350, 210 490 C 265 570, 235 680, 180 760" stroke="url(#ribbonGrad)" stroke-width="52" stroke-linecap="round"/>
+          <path d="M 165 20 C 65 170, 115 350, 210 490 C 265 570, 235 680, 180 760" stroke="#E5AC82" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="4 14" stroke-linecap="round"/>
+          <path id="ribbon-right" d="M 1275 80 C 1385 220, 1345 420, 1220 560 C 1155 635, 1185 710, 1245 765" stroke="url(#ribbonGrad)" stroke-width="52" stroke-linecap="round"/>
+          <path d="M 1275 80 C 1385 220, 1345 420, 1220 560 C 1155 635, 1185 710, 1245 765" stroke="#E5AC82" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="4 14" stroke-linecap="round"/>
+          <g stroke="#FAF6F0" stroke-opacity="0.18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Left curve glyphs: Shield, Globe, Lock, Check -->
+            <path d="M126 112l12 4.5v7.5c0 8-5 13.5-12 16-7-2.5-12-8-12-16v-7.5l12-4.5Z"/>
+            <circle cx="110" cy="242" r="10"/><path d="M100 242h20M110 232a14 14 0 0 1 0 20M110 232a14 14 0 0 0 0 20"/>
+            <rect x="136" y="366" width="16" height="12" rx="2"/><path d="M139 366v-4a5 5 0 0 1 10 0v4"/>
+            <circle cx="206" cy="516" r="10"/><path d="m201 516 3.5 3.5 6.5-6.5"/>
+            <!-- Right curve glyphs: Terminal, Activity, Shield-check, Spark -->
+            <path d="M1292 146l6 5-6 5M1302 156h8"/>
+            <path d="M1312 288h5l3-7 4 14 3-7h5"/>
+            <path d="M1284 446v16M1276 454h16M1278.5 448.5l11 11M1289.5 448.5l-11 11"/>
+            <circle cx="1216" cy="586" r="9"/><path d="M1216 581v10M1211 586h10"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="container hero-centered">
+        <div class="announcement-pill">
+          <span class="announcement-dot" aria-hidden="true"></span>
+          <span>v1.3.1 · Boot hardening fixed for packaged MSIX installs</span>
+          <a class="announcement-cta" href="https://github.com/GhaffariZ/ClaudeManager/releases/tag/v1.3.1" target="_blank" rel="noreferrer">
+            Release
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+            </svg>
+          </a>
+        </div>
+
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-mark">Safe</span> to open.<br>
+          Safe to disconnect.
+        </h1>
+
+        <p class="hero-lead">
+          A lightweight, single-file VPN guard and safe-teardown manager for Claude Desktop.
+          Verifies your tunnel, Geo-IP, and IPv6 before launch — then proves every background process and VM service is stopped before you switch the VPN off.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="pill-btn pill-btn--accent pill-btn--lg" id="hero-download-cta" href="#download">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            <span id="hero-download-label">Download v1.3.1</span>
+          </a>
+          <a class="pill-btn pill-btn--outline pill-btn--lg" href="#screenshots">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>
+            </svg>
+            <span>See Live Interface</span>
+          </a>
+        </div>
+
+        <ul class="hero-meta" aria-label="Key characteristics">
+          <li>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Fail-closed .NET 10 binary</span>
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+            <span>~14 MB idle memory</span>
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>Windows · macOS · Linux</span>
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            <span>Free &amp; MIT open source</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- QUICK START PRODUCT FRAME -->
+    <section class="section" id="quick-start" aria-labelledby="qs-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">Quick start</p>
+            <h2 class="section-title" id="qs-title">Download, run, <em>guard.</em></h2>
+          </div>
+          <p class="section-copy">
+            No installer, no runtime prerequisites, and zero network chatter to Anthropic before your tunnel checks pass.
+          </p>
+        </div>
+
+        <div class="product-frame">
+          <dl class="facts-bar">
+            <div class="fact-cell">
+              <dt>Geo-IP Sources</dt>
+              <dd>4 <span class="fact-note">primary + 3 fallback</span></dd>
+            </div>
+            <div class="fact-cell">
+              <dt>Platforms</dt>
+              <dd>3 <span class="fact-note">Win · macOS · Linux</span></dd>
+            </div>
+            <div class="fact-cell">
+              <dt>Test Coverage</dt>
+              <dd>41 <span class="fact-note">cross-OS CI tests</span></dd>
+            </div>
+            <div class="fact-cell">
+              <dt>Idle Footprint</dt>
+              <dd>~14 MB <span class="fact-note">1 executable</span></dd>
+            </div>
+          </dl>
+
+          <div class="frame-toolbar">
+            <div class="os-tabs" role="tablist" aria-label="Select operating system for quick start commands">
+              <button type="button" class="seg-tab is-active" role="tab" aria-selected="true" data-os="windows">Windows</button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-os="macos">macOS</button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-os="linux">Linux</button>
+            </div>
+            <span class="frame-hint">Select your OS or jump to <a href="#download">direct release binaries</a></span>
+          </div>
+
+          <div class="qs-grid">
+            <article class="qs-step">
+              <div class="qs-step__head">
+                <span class="step-badge">01</span>
+                <div>
+                  <h3 class="qs-step__title">Download binary</h3>
+                  <p class="qs-step__desc" id="qs-desc-1">Pull the signed single-file build for Windows x64.</p>
+                </div>
+              </div>
+              <div class="term term--compact">
+                <div class="term__bar">
+                  <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="term__label" id="qs-label-1">powershell: download</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="qs-cmd-1" aria-label="Copy step 1 download command">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span class="copy-label">Copy</span>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <pre tabindex="0"><code id="qs-cmd-1">irm https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-win-x64.exe -OutFile ClaudeManager.exe</code></pre>
+                <div class="term__out" id="qs-out-1"><span class="t-ok">✓</span> Single-file executable saved (~14 MB idle runtime)</div>
+              </div>
+            </article>
+
+            <article class="qs-step">
+              <div class="qs-step__head">
+                <span class="step-badge">02</span>
+                <div>
+                  <h3 class="qs-step__title">Open interactive menu</h3>
+                  <p class="qs-step__desc" id="qs-desc-2">Launch with no arguments for arrow-key navigation &amp; live status panels.</p>
+                </div>
+              </div>
+              <div class="term term--compact">
+                <div class="term__bar">
+                  <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="term__label" id="qs-label-2">terminal: interactive menu</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="qs-cmd-2" aria-label="Copy step 2 interactive launch command">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span class="copy-label">Copy</span>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <pre tabindex="0"><code id="qs-cmd-2">.\ClaudeManager.exe</code></pre>
+                <div class="term__out" id="qs-out-2"><span class="t-acc">▸</span> NETWORK &amp; GEO-IP · CLAUDE &amp; GUARD · 7 actions</div>
+              </div>
+            </article>
+
+            <article class="qs-step">
+              <div class="qs-step__head">
+                <span class="step-badge">03</span>
+                <div>
+                  <h3 class="qs-step__title">Launch or tear down</h3>
+                  <p class="qs-step__desc" id="qs-desc-3">Run scriptable subcommands for launch gates, Watch Guard, or Safe Close.</p>
+                </div>
+              </div>
+              <div class="term term--compact">
+                <div class="term__bar">
+                  <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="term__label" id="qs-label-3">terminal: safe launch</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="qs-cmd-3" aria-label="Copy step 3 safe launch command">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span class="copy-label">Copy</span>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <pre tabindex="0"><code id="qs-cmd-3">.\ClaudeManager.exe open</code></pre>
+                <div class="term__out" id="qs-out-3"><span class="t-ok">✓</span> Tunnel + ipcheck.ing + IPv6 clean · Claude launched</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE SCREENSHOTS SHOWCASE -->
+    <section class="section" id="screenshots" aria-labelledby="screens-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">Live interface</p>
+            <h2 class="section-title" id="screens-title">Built for <em>clarity</em> in the terminal.</h2>
+          </div>
+          <p class="section-copy">
+            Real screenshots captured from ClaudeManager v1.3.1 showing the arrow-key menu, verified launch gate, job-aware teardown, and fail-closed block.
+          </p>
+        </div>
+
+        <div class="product-frame showcase-frame">
+          <div class="screen-tabs" role="tablist" aria-label="Application screen previews">
+            <button type="button" class="screen-tab is-active" role="tab" aria-selected="true" data-screen="dashboard">
+              <span class="screen-tab__num">01</span>
+              <span class="screen-tab__name">Interactive Menu</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="launch">
+              <span class="screen-tab__num">02</span>
+              <span class="screen-tab__name">Safe Launch Gate</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="teardown">
+              <span class="screen-tab__num">03</span>
+              <span class="screen-tab__name">Full Teardown</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="blocked">
+              <span class="screen-tab__num">04</span>
+              <span class="screen-tab__name">Fail-Closed Block</span>
+            </button>
+          </div>
+
+          <figure class="showcase-stage">
+            <div class="showcase-media">
+              <img
+                id="showcase-img"
+                src="./assets/screenshots/dashboard-menu.png"
+                alt="ClaudeManager interactive arrow-key terminal menu displaying live Network & Geo-IP and Claude & Guard status cards"
+                width="1331"
+                height="818"
+                loading="eager"
+              >
+            </div>
+            <figcaption class="showcase-caption">
+              <span class="pill pill--ok" id="showcase-badge">READY</span>
+              <span id="showcase-text">Live Network &amp; Geo-IP status cards paired with 7 arrow-key actions, active work detection, and boot auto-start indicator.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE CONTROLS BENTO -->
+    <section class="section" id="controls" aria-labelledby="controls-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">Core controls</p>
+            <h2 class="section-title" id="controls-title">Every exit is guarded. <em>Nothing assumed.</em></h2>
+          </div>
+          <p class="section-copy">
+            Six independent safety controls bound by one strict invariant: if any network state or background process is uncertain, fail closed.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- 01 -->
+          <article class="viz-card">
+            <div class="viz-stage" aria-hidden="true">
+              <div class="viz-pipeline">
+                <div class="viz-node is-ok"><span>VPN Tunnel</span><small>Adapter / Proxy</small></div>
+                <span class="viz-arrow">→</span>
+                <div class="viz-node is-acc"><span>ipcheck.ing</span><small>Country Check</small></div>
+                <span class="viz-arrow">→</span>
+                <div class="viz-node is-ok"><span>IPv6 Clean</span><small>No Leak</small></div>
+                <span class="viz-arrow">→</span>
+                <div class="viz-result is-ok">PASS</div>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-head">
+                <span class="viz-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                </span>
+                <div>
+                  <span class="viz-eyebrow">Gate 01</span>
+                  <h3 class="viz-title">Fail-closed launch gate</h3>
+                </div>
+                <span class="viz-num">01</span>
+              </div>
+              <p class="viz-desc">VPN tunnel adapter or system proxy, Geo-IP resolution, dual-stack IPv6 check, and your blocklist/allowlist policy must all pass before launch. Zero probes hit Anthropic first.</p>
+              <div class="pill-row">
+                <span class="pill pill--ok">adapter / proxy</span>
+                <span class="pill pill--ok">geo-ip</span>
+                <span class="pill pill--ok">ipv6</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 -->
+          <article class="viz-card">
+            <div class="viz-stage" aria-hidden="true">
+              <div class="viz-stack">
+                <div class="viz-row is-primary"><span>1. lite.ipcheck.ing/json</span><b>PRIMARY</b></div>
+                <div class="viz-row"><span>2. Cloudflare · ipwho.is · country.is</span><b>FALLBACK ≥ 2</b></div>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-head">
+                <span class="viz-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                </span>
+                <div>
+                  <span class="viz-eyebrow">Gate 02</span>
+                  <h3 class="viz-title">Four-source Geo-IP strategy</h3>
+                </div>
+                <span class="viz-num">02</span>
+              </div>
+              <p class="viz-desc">Queries <code class="inline-code">lite.ipcheck.ing/json</code> first without hammering rate limits. Only if ipcheck.ing is unreachable does it verify ≥ 2 agreement across Cloudflare Trace, ipwho.is, and api.country.is.</p>
+              <div class="pill-row">
+                <span class="pill pill--acc">primary-first</span>
+                <span class="pill">consensus ≥ 2</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 -->
+          <article class="viz-card">
+            <div class="viz-stage" aria-hidden="true">
+              <div class="viz-dual">
+                <div class="viz-dual-row"><span class="dot ok"></span><code>IPv4</code><span>203.0.113.7 · AE (Tunnel)</span></div>
+                <div class="viz-dual-row is-warn"><span class="dot bad"></span><code>IPv6</code><span>Bypass / Country Mismatch → BLOCK</span></div>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-head">
+                <span class="viz-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+                <div>
+                  <span class="viz-eyebrow">Gate 03</span>
+                  <h3 class="viz-title">IPv6 leak probe</h3>
+                </div>
+                <span class="viz-num">03</span>
+              </div>
+              <p class="viz-desc">Catches public IPv6 traffic slipping past an IPv4-only VPN tunnel, including exits whose resolved IPv6 country disagrees with your IPv4 exit or violates your rule set.</p>
+              <div class="pill-row">
+                <span class="pill pill--ok">v4 clean</span>
+                <span class="pill pill--bad">v6 leak → blocked</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04 -->
+          <article class="viz-card">
+            <div class="viz-stage" aria-hidden="true">
+              <div class="viz-tags">
+                <span>downloads-under-way</span>
+                <span>sessions</span>
+                <span>main.log</span>
+                <span>child PIDs</span>
+                <span>TCP ESTABLISHED</span>
+                <span class="highlight">0 remaining</span>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-head">
+                <span class="viz-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </span>
+                <div>
+                  <span class="viz-eyebrow">Teardown</span>
+                  <h3 class="viz-title">Job-aware Safe Close</h3>
+                </div>
+                <span class="viz-num">04</span>
+              </div>
+              <p class="viz-desc">Inspects active downloads, recent session/log writes, child tool/VM/SSH processes, and live TCP + CPU/I/O deltas before stopping Claude, then proves zero processes or VM services remain.</p>
+              <div class="pill-row">
+                <span class="pill pill--warn">wait</span>
+                <span class="pill pill--bad">force</span>
+                <span class="pill">post-verified</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 05 -->
+          <article class="viz-card">
+            <div class="viz-stage" aria-hidden="true">
+              <div class="viz-pulse">
+                <span class="viz-chip">Poll: 5s</span>
+                <span class="viz-chip">Transient: 2 strikes</span>
+                <span class="viz-chip is-bad">Drop confirmed → Kill tree</span>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-head">
+                <span class="viz-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+                <div>
+                  <span class="viz-eyebrow">Monitor</span>
+                  <h3 class="viz-title">Live Watch Guard</h3>
+                </div>
+                <span class="viz-num">05</span>
+              </div>
+              <p class="viz-desc">Runs in the terminal or compact system tray, polling your tunnel every 5 seconds. Instantly closes Claude Desktop and background services if the VPN drops or switches country mid-session.</p>
+              <div class="pill-row">
+                <span class="pill">every 5 s</span>
+                <span class="pill">system tray</span>
+                <span class="pill pill--bad">auto-teardown</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 06 -->
+          <article class="viz-card">
+            <div class="viz-stage" aria-hidden="true">
+              <div class="viz-stack">
+                <div class="viz-row"><span>CoworkVMService / LaunchAgents</span><b>AUTO</b></div>
+                <div class="viz-row is-primary"><span>Elevated UAC / User Unit Control</span><b>MANUAL</b></div>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-head">
+                <span class="viz-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                  <span class="viz-eyebrow">Hardening</span>
+                  <h3 class="viz-title">Boot startup hardening</h3>
+                </div>
+                <span class="viz-num">06</span>
+              </div>
+              <p class="viz-desc">Switches Windows <code class="inline-code">CoworkVMService</code> via native UAC elevation (even on MSIX installs), or unloads macOS <code class="inline-code">LaunchAgents</code> and Linux <code class="inline-code">systemd --user</code> units so Claude waits until boot VPN is ready.</p>
+              <div class="pill-row">
+                <span class="pill pill--acc">Auto → Manual</span>
+                <span class="pill pill--ok">UAC-safe</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="exit-strip">
+          <span class="eyebrow">Exit codes for scripts</span>
+          <div class="pill-row">
+            <span class="pill pill--ok">0 · Safe / Success</span>
+            <span class="pill pill--bad">1 · Blocked / Unsafe network</span>
+            <span class="pill pill--warn">2 · Close paused (active jobs)</span>
+            <span class="pill">3 · Error / Incomplete teardown</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY CLAUDEMANAGER LEDGER -->
+    <section class="section" id="compare" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">Common failure modes</p>
+            <h2 class="section-title" id="why-title">Why <em>ClaudeManager</em></h2>
+          </div>
+          <p class="section-copy">
+            The gap between seeing “VPN connected” and knowing Claude Desktop cannot leak traffic happens in six exact failure modes.
+          </p>
+        </div>
+
+        <div class="why-ledger" role="table" aria-label="Failure modes without a guard compared with ClaudeManager">
+          <div class="why-row why-row--head" role="row">
+            <div class="why-pain" role="columnheader">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+              <span>Without a guard</span>
+            </div>
+            <div class="why-gain" role="columnheader">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>With ClaudeManager</span>
+            </div>
+          </div>
+
+          <div class="why-row" role="row">
+            <div class="why-pain" role="cell"><span class="why-num">01</span><span>Claude opens while the VPN is disconnected or in a blocked region</span></div>
+            <div class="why-mid" aria-hidden="true"><span>→</span></div>
+            <div class="why-gain" role="cell"><span class="why-check" aria-hidden="true">✓</span><span>Fail-closed launch gate blocks start until tunnel, Geo-IP, and policy pass</span></div>
+          </div>
+
+          <div class="why-row" role="row">
+            <div class="why-pain" role="cell"><span class="why-num">02</span><span>The VPN drops mid-session and Claude keeps transmitting</span></div>
+            <div class="why-mid" aria-hidden="true"><span>→</span></div>
+            <div class="why-gain" role="cell"><span class="why-check" aria-hidden="true">✓</span><span>Watch Guard polls every 5s and tears down Claude the moment it drops</span></div>
+          </div>
+
+          <div class="why-row" role="row">
+            <div class="why-pain" role="cell"><span class="why-num">03</span><span>Public IPv6 packets bypass an IPv4-only VPN adapter</span></div>
+            <div class="why-mid" aria-hidden="true"><span>→</span></div>
+            <div class="why-gain" role="cell"><span class="why-check" aria-hidden="true">✓</span><span>IPv6 leak probe flags exposed dual-stack routes or country mismatches</span></div>
+          </div>
+
+          <div class="why-row" role="row">
+            <div class="why-pain" role="cell"><span class="why-num">04</span><span>Closing the window leaves CoworkVMService alive in the background</span></div>
+            <div class="why-mid" aria-hidden="true"><span>→</span></div>
+            <div class="why-gain" role="cell"><span class="why-check" aria-hidden="true">✓</span><span>Safe Close stops the entire process tree and VM service, then verifies zero remain</span></div>
+          </div>
+
+          <div class="why-row" role="row">
+            <div class="why-pain" role="cell"><span class="why-num">05</span><span>Force-killing Claude interrupts active sessions or downloads</span></div>
+            <div class="why-mid" aria-hidden="true"><span>→</span></div>
+            <div class="why-gain" role="cell"><span class="why-check" aria-hidden="true">✓</span><span>Job-aware scanner checks downloads, logs, child PIDs, and TCP before closing</span></div>
+          </div>
+
+          <div class="why-row" role="row">
+            <div class="why-pain" role="cell"><span class="why-num">06</span><span>Background service auto-starts at OS boot before VPN connects</span></div>
+            <div class="why-mid" aria-hidden="true"><span>→</span></div>
+            <div class="why-gain" role="cell"><span class="why-check" aria-hidden="true">✓</span><span>Boot hardening sets startup to Manual cleanly across Windows, macOS, and Linux</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATFORMS & DOWNLOADS -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">Platforms &amp; Releases · v1.3.1</p>
+            <h2 class="section-title" id="download-title">One codebase. <em>Every desktop OS.</em></h2>
+          </div>
+          <p class="section-copy">
+            Self-contained .NET 10 single-file executables built in GitHub Actions across Windows, macOS, and Linux — zero external dependencies required.
+          </p>
+        </div>
+
+        <div class="platform-grid">
+          <article class="platform-card" data-platform="windows">
+            <div class="platform-card__top">
+              <span class="platform-badge">Windows x64</span>
+              <span class="pill pill--ok">Single-file .exe</span>
+            </div>
+            <h3 class="platform-card__title">Windows</h3>
+            <p class="platform-card__desc">Supports MSIX Store (<code class="inline-code">Claude_pzs8sxrjxfjjc!Claude</code>) and standalone <code class="inline-code">claude-desktop.exe</code>. Manages <code class="inline-code">CoworkVMService</code> via native Win32/SCM + UAC elevation.</p>
+            <ul class="platform-specs">
+              <li>Win32 Toolhelp process tree</li>
+              <li><code class="inline-code">GetExtendedTcpTable</code> + IO counters</li>
+              <li>HKCU proxy + virtual adapter filter</li>
+            </ul>
+            <div class="platform-card__actions">
+              <a class="pill-btn pill-btn--accent" href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-win-x64.exe">Download .exe</a>
+              <a class="pill-btn pill-btn--outline" href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-win-x64.zip">.zip Archive</a>
+            </div>
+          </article>
+
+          <article class="platform-card" data-platform="macos">
+            <div class="platform-card__top">
+              <span class="platform-badge">Apple Silicon &amp; Intel</span>
+              <span class="pill">arm64 · x64</span>
+            </div>
+            <h3 class="platform-card__title">macOS</h3>
+            <p class="platform-card__desc">Locates <code class="inline-code">/Applications/Claude.app</code> by bundle identifier, unloads matching user <code class="inline-code">LaunchAgents</code>, and filters idle macOS <code class="inline-code">utun</code> noise cleanly.</p>
+            <ul class="platform-specs">
+              <li><code class="inline-code">scutil --nwi</code> &amp; proxy inspection</li>
+              <li><code class="inline-code">ps</code> &amp; <code class="inline-code">lsof</code> active work probes</li>
+              <li><code class="inline-code">Application Support/Claude</code> scan</li>
+            </ul>
+            <div class="platform-card__actions">
+              <a class="pill-btn pill-btn--accent" href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-macos-arm64.tar.gz">Apple Silicon (arm64)</a>
+              <a class="pill-btn pill-btn--outline" href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-macos-x64.tar.gz">Intel (x64)</a>
+            </div>
+          </article>
+
+          <article class="platform-card" data-platform="linux">
+            <div class="platform-card__top">
+              <span class="platform-badge">Linux x64</span>
+              <span class="pill">.tar.gz</span>
+            </div>
+            <h3 class="platform-card__title">Linux</h3>
+            <p class="platform-card__desc">Detects <code class="inline-code">/usr/bin/claude-desktop</code>, <code class="inline-code">/usr/lib/claude-desktop/</code>, or custom AppImage installs and cleans <code class="inline-code">systemd --user</code> units reliably.</p>
+            <ul class="platform-specs">
+              <li><code class="inline-code">/proc/&lt;pid&gt;/stat</code> &amp; <code class="inline-code">io</code> activity</li>
+              <li><code class="inline-code">/proc/net/tcp*</code> live sockets</li>
+              <li><code class="inline-code">gsettings</code> + env proxy rules</li>
+            </ul>
+            <div class="platform-card__actions">
+              <a class="pill-btn pill-btn--accent" href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-linux-x64.tar.gz">Download .tar.gz</a>
+              <a class="pill-btn pill-btn--outline" href="https://github.com/GhaffariZ/ClaudeManager/releases/tag/v1.3.1" target="_blank" rel="noreferrer">Release Notes</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="checksum-bar">
+          <div>
+            <strong>Verify binary integrity</strong>
+            <span class="checksum-sub">Every CI release asset ships with SHA-256 digests generated inside GitHub Actions.</span>
+          </div>
+          <a class="pill-btn pill-btn--outline pill-btn--sm" href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/SHA256SUMS.txt">
+            Download SHA256SUMS.txt
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI & CONFIG -->
+    <section class="section" id="cli" aria-labelledby="cli-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">Scripting &amp; Configuration</p>
+            <h2 class="section-title" id="cli-title">Same file for <em>menus</em> and <em>automation.</em></h2>
+          </div>
+          <p class="section-copy">
+            Run interactively with zero flags or script launch gates, safe teardowns, Watch Guard, and UAC service hardening via CLI subcommands.
+          </p>
+        </div>
+
+        <div class="cli-split">
+          <div class="term cli-panel">
+            <div class="term__bar">
+              <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term__label">CLI subcommands</span>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cli-commands" aria-label="Copy all CLI subcommands">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><code id="cli-commands"><span class="t-dim"># Check VPN adapter, ipcheck.ing Geo-IP, IPv6 leak &amp; processes</span>
+ClaudeManager status
+
+<span class="t-dim"># Verify launch gate and open Claude Desktop (exits 1 if unsafe)</span>
+ClaudeManager open
+
+<span class="t-dim"># Job-aware Safe Close &amp; VM service cleanup (exits 2 if busy)</span>
+ClaudeManager close
+ClaudeManager close --force
+
+<span class="t-dim"># Live 5s Watch Guard auto-teardown monitor</span>
+ClaudeManager watch
+
+<span class="t-dim"># Switch CoworkVMService startup to Manual (prompts UAC on Windows)</span>
+ClaudeManager harden-service
+
+<span class="t-dim"># Inspect or locate config.json</span>
+ClaudeManager config show
+ClaudeManager config path</code></pre>
+          </div>
+
+          <div class="term cli-panel">
+            <div class="term__bar">
+              <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term__label">config.json (default policy)</span>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="config-json" aria-label="Copy default config JSON">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><code id="config-json">{
+  "CountryPolicy": {
+    "Mode": "Blocklist",
+    "BlockedCountries": [
+      "IR", "RU", "BY", "KP", "CU", "SY", "CN", "HK", "MO"
+    ],
+    "AllowedCountries": []
+  },
+  "NetworkPolicy": {
+    "GeoStrategy": "PrimaryFirstWithFallback",
+    "RequireAdapterOrProxy": true,
+    "AllowProxyOnlyMode": true,
+    "CheckIpv6Leak": true,
+    "FallbackMinConsensus": 2,
+    "HttpTimeoutMs": 3500
+  }
+}</code></pre>
+            <div class="term__out">Config path: <code class="inline-code">%APPDATA%\ClaudeManager\config.json</code> · <code class="inline-code">~/.config/ClaudeManager/config.json</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="closing-glow" aria-hidden="true"></div>
+      <div class="container closing-inner">
+        <p class="eyebrow">Free · MIT Open Source</p>
+        <h2 class="closing-title" id="closing-title">
+          Know it is safe,<br>both ways.
+        </h2>
+        <p class="closing-lead">
+          Verify before Claude opens. Verify before the VPN goes off.
+        </p>
+        <div class="hero-ctas">
+          <a class="pill-btn pill-btn--accent pill-btn--lg" href="https://github.com/GhaffariZ/ClaudeManager/releases/latest" target="_blank" rel="noreferrer">
+            Download Latest Release
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="pill-btn pill-btn--outline pill-btn--lg" href="https://github.com/GhaffariZ/ClaudeManager" target="_blank" rel="noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+              <path d="M9 18c-4.51 2-5-2-7-2"/>
+            </svg>
+            <span>Star on GitHub</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <img class="brand-mark" src="./assets/logo.svg" alt="" width="28" height="28">
+            <span class="brand-name">ClaudeManager</span>
+          </a>
+          <p class="footer-copy">
+            Single-file VPN launch gate, IPv6 leak probe, job-aware Safe Close, and UAC boot hardening for Claude Desktop.
+          </p>
+          <p class="footer-disclaimer">
+            Open source under the MIT License. Unofficial community utility; not affiliated with Anthropic.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#quick-start">Quick Start</a></li>
+            <li><a href="#screenshots">Live Interface</a></li>
+            <li><a href="#controls">Core Controls</a></li>
+            <li><a href="#compare">Why ClaudeManager</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Downloads</h4>
+          <ul>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-win-x64.exe">Windows x64 (.exe)</a></li>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-macos-arm64.tar.gz">macOS Apple Silicon</a></li>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/ClaudeManager-linux-x64.tar.gz">Linux x64 (.tar.gz)</a></li>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/releases/download/v1.3.1/SHA256SUMS.txt">SHA256SUMS.txt</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager" target="_blank" rel="noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/releases" target="_blank" rel="noreferrer">All Releases</a></li>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/issues" target="_blank" rel="noreferrer">Issues &amp; Bug Reports</a></li>
+            <li><a href="https://github.com/GhaffariZ/ClaudeManager/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 ClaudeManager · Built with .NET 10 and Spectre.Console</span>
+        <span>Latest tagged build: v1.3.1 · Deployed via GitHub Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
