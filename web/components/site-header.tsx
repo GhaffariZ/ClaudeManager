@@ -138,11 +138,11 @@ export function SiteHeader() {
                   variant="outline"
                   size="icon-sm"
                   aria-label="Open navigation menu"
-                  className="size-11 transition-transform duration-150 active:scale-[0.96] md:hidden"
+                  className="relative transition-transform duration-150 active:scale-[0.96] md:hidden after:absolute after:-inset-[9px] after:content-['']"
                 />
               }
             >
-              <Menu className="size-5 md:size-4" strokeWidth={1.5} aria-hidden="true" />
+              <Menu className="size-4" strokeWidth={1.5} aria-hidden="true" />
             </SheetTrigger>
             <SheetContent
               side="right"
