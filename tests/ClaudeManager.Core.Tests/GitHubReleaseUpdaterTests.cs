@@ -231,7 +231,8 @@ public class GitHubReleaseUpdaterTests : IDisposable
             Os: OsKind.Windows,
             Error: null);
 
-        var result = await updater.DownloadAndInstallAsync(check, @"C:\Program Files\dotnet\dotnet.exe");
+        var dotnetHostPath = Path.Combine(_tempDir, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        var result = await updater.DownloadAndInstallAsync(check, dotnetHostPath);
         Assert.False(result.Success);
         Assert.Contains("dotnet", result.Message, StringComparison.OrdinalIgnoreCase);
     }
