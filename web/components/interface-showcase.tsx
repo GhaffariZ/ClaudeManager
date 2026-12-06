@@ -12,7 +12,10 @@ export function InterfaceShowcaseSection() {
   const active = SCREENS[screen]
 
   return (
-    <section id="screenshots" className="mx-auto max-w-[1200px] px-6 pt-20 md:pt-28">
+    <section
+      id="screenshots"
+      className="mx-auto max-w-[1200px] pt-16 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 md:pt-28"
+    >
       <Reveal>
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1.2fr_0.8fr]">
           <div>
@@ -32,7 +35,7 @@ export function InterfaceShowcaseSection() {
           <div
             role="tablist"
             aria-label="Application screen views"
-            className="grid grid-cols-2 divide-x divide-y divide-border border-b border-border md:grid-cols-4 md:divide-y-0"
+            className="grid grid-cols-2 gap-px border-b border-border bg-border md:grid-cols-4"
           >
             {(Object.keys(SCREENS) as ScreenKey[]).map((key) => {
               const item = SCREENS[key]
@@ -44,10 +47,10 @@ export function InterfaceShowcaseSection() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setScreen(key)}
-                  className="relative flex h-12 items-center gap-2.5 px-4 text-left text-sm transition-colors duration-150"
+                  className="relative flex min-h-12 items-center gap-2 px-3.5 py-2.5 text-left text-xs transition-colors duration-150 active:opacity-80 sm:px-4 sm:text-sm"
                   style={{
                     color: isActive ? "var(--foreground)" : "var(--cm-secondary)",
-                    backgroundColor: isActive ? "var(--secondary)" : "transparent",
+                    backgroundColor: isActive ? "var(--secondary)" : "var(--card)",
                   }}
                 >
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">

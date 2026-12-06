@@ -27,11 +27,11 @@ export function HeroSection() {
     <section
       id="top"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[calc(100svh-56px)] flex-col justify-between overflow-hidden border-b border-border bg-background pt-16 pb-12 md:pt-24 md:pb-16"
+      className="relative isolate flex min-h-[calc(100svh-56px)] flex-col justify-between overflow-hidden border-b border-border bg-background pt-12 pb-10 sm:pt-20 sm:pb-14 md:pt-24 md:pb-16"
     >
       <TunnelRibbons />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6">
         <div className="mx-auto max-w-[40rem] text-center">
           <motion.div
             initial={{ opacity: 0, y: 6 }}
@@ -46,12 +46,14 @@ export function HeroSection() {
             <span>ClaudeManager {RELEASE_TAG}</span>
             <span aria-hidden="true">·</span>
             <span>Windows, macOS, Linux</span>
-            <span aria-hidden="true">·</span>
+            <span className="hidden sm:inline" aria-hidden="true">
+              ·
+            </span>
             <a
               href={RELEASE_PAGE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-foreground underline-offset-4 transition-colors duration-150 hover:text-[var(--cm-accent)] hover:underline"
+              className="inline-flex min-h-10 items-center gap-1 px-1.5 text-foreground underline-offset-4 transition-colors duration-150 sm:min-h-0 sm:px-0 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--cm-accent)] [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
             >
               <span>Release notes</span>
               <ArrowRight className="size-3" strokeWidth={1.5} aria-hidden="true" />
@@ -87,7 +89,7 @@ export function HeroSection() {
           >
             <Button
               size="lg"
-              className="h-11 rounded-lg px-5 text-sm font-medium transition-transform duration-150 active:scale-[0.98]"
+              className="h-11 w-full rounded-lg px-5 text-sm font-medium transition-transform duration-150 active:scale-[0.97] sm:w-auto"
               render={<a href={currentOs.downloadHref} />}
             >
               <Download className="size-4" strokeWidth={1.5} aria-hidden="true" />
@@ -97,7 +99,7 @@ export function HeroSection() {
             <Button
               variant="outline"
               size="lg"
-              className="h-11 rounded-lg bg-card px-5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted active:scale-[0.98]"
+              className="h-11 w-full rounded-lg bg-card px-5 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 active:scale-[0.97] sm:w-auto [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
               render={<a href="#quick-start" />}
             >
               <Terminal className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
@@ -114,11 +116,11 @@ export function HeroSection() {
           className="mx-auto mt-12 max-w-[46rem]"
         >
           <div className="overflow-hidden rounded-xl border border-[var(--cm-console-border)] bg-[var(--cm-console-bg)] text-[var(--cm-console-ink)] shadow-lg dark:shadow-none">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--cm-console-border)] bg-[var(--cm-console-surface)] px-4 py-2.5">
+            <div className="flex flex-col items-stretch justify-between gap-2.5 border-b border-[var(--cm-console-border)] bg-[var(--cm-console-surface)] px-3.5 py-2.5 sm:flex-row sm:items-center sm:px-4">
               <div className="flex items-center gap-2 font-mono text-xs text-[var(--cm-console-muted)]">
                 <span
                   aria-hidden="true"
-                  className="size-2 rounded-full"
+                  className="size-2 shrink-0 rounded-full"
                   style={{
                     backgroundColor:
                       currentGate.tone === "ok"
@@ -128,13 +130,13 @@ export function HeroSection() {
                           : "var(--cm-bad)",
                   }}
                 />
-                <span>{currentGate.command}</span>
+                <span className="truncate">{currentGate.command}</span>
               </div>
 
               <div
                 role="tablist"
                 aria-label="Inspect gate state"
-                className="inline-flex items-center rounded-lg border border-[var(--cm-console-border)] bg-[var(--cm-console-bg)] p-0.5"
+                className="grid grid-cols-3 rounded-lg border border-[var(--cm-console-border)] bg-[var(--cm-console-bg)] p-0.5 sm:inline-flex"
               >
                 {(Object.keys(HERO_SCENARIOS) as GateSimKey[]).map((key) => {
                   const active = scenario === key
@@ -145,7 +147,7 @@ export function HeroSection() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setScenario(key)}
-                      className="relative rounded-md px-2.5 py-1 font-mono text-xs font-medium transition-colors duration-150"
+                      className="relative flex min-h-10 items-center justify-center rounded-md px-2 py-1 font-mono text-[11px] font-medium whitespace-nowrap transition-colors duration-150 active:scale-[0.98] sm:min-h-7 sm:px-2.5 sm:text-xs"
                       style={{
                         color: active ? "var(--cm-console-ink)" : "var(--cm-console-muted)",
                       }}
@@ -174,52 +176,56 @@ export function HeroSection() {
                   transition={{ duration: 0.18, ease: UNSLOP_EASE }}
                   className="space-y-4"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cm-console-border)] pb-3">
-                    <div className="flex items-center gap-2 font-mono text-xs">
-                      {currentGate.tone === "bad" ? (
-                        <ShieldAlert className="size-4 text-[var(--cm-bad)]" strokeWidth={1.5} aria-hidden="true" />
-                      ) : (
-                        <ShieldCheck
-                          className="size-4"
+                  <div className="flex flex-col items-start gap-1.5 border-b border-[var(--cm-console-border)] pb-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col items-start gap-1 font-mono text-xs sm:flex-row sm:items-center sm:gap-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        {currentGate.tone === "bad" ? (
+                          <ShieldAlert className="size-4 shrink-0 text-[var(--cm-bad)]" strokeWidth={1.5} aria-hidden="true" />
+                        ) : (
+                          <ShieldCheck
+                            className="size-4 shrink-0"
+                            style={{
+                              color:
+                                currentGate.tone === "ok" ? "var(--cm-ok)" : "var(--cm-warn)",
+                            }}
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span
+                          className="shrink-0 font-medium whitespace-nowrap"
                           style={{
                             color:
-                              currentGate.tone === "ok" ? "var(--cm-ok)" : "var(--cm-warn)",
+                              currentGate.tone === "ok"
+                                ? "var(--cm-ok)"
+                                : currentGate.tone === "warn"
+                                  ? "var(--cm-warn)"
+                                  : "var(--cm-bad)",
                           }}
-                          strokeWidth={1.5}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span
-                        className="shrink-0 whitespace-nowrap font-medium"
-                        style={{
-                          color:
-                            currentGate.tone === "ok"
-                              ? "var(--cm-ok)"
-                              : currentGate.tone === "warn"
-                                ? "var(--cm-warn)"
-                                : "var(--cm-bad)",
-                        }}
-                      >
-                        {currentGate.status}
+                        >
+                          {currentGate.status}
+                        </span>
                       </span>
-                      <span className="text-[var(--cm-console-muted)]">·</span>
+                      <span className="hidden text-[var(--cm-console-muted)] sm:inline" aria-hidden="true">
+                        ·
+                      </span>
                       <span className="text-[var(--cm-console-muted)]">
                         {currentGate.summary}
                       </span>
                     </div>
                   </div>
 
-                  <dl className="grid grid-cols-1 gap-x-8 gap-y-2 font-mono text-xs sm:grid-cols-2">
+                  <dl className="grid grid-cols-1 gap-x-8 gap-y-2.5 font-mono text-xs sm:grid-cols-2">
                     {currentGate.lines.map((row) => (
                       <div
                         key={row.key}
-                        className="flex items-baseline justify-between gap-3 py-0.5"
+                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-0.5"
                       >
                         <dt className="shrink-0 whitespace-nowrap text-[var(--cm-console-muted)]">
                           {row.key}
                         </dt>
                         <dd
-                          className="text-right tabular-nums"
+                          className="text-left tabular-nums sm:text-right"
                           style={{
                             color:
                               row.tone === "ok"

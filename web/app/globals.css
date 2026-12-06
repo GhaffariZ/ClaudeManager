@@ -111,6 +111,9 @@
 
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -123,6 +126,29 @@
     @apply bg-background text-foreground;
     min-block-size: 100dvh;
     overflow-x: clip;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   ::selection {

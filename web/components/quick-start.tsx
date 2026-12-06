@@ -24,7 +24,10 @@ export function QuickStartSection() {
   const activeData = QUICK_START[os]
 
   return (
-    <section id="quick-start" className="mx-auto max-w-[1200px] px-6 pt-20 md:pt-28">
+    <section
+      id="quick-start"
+      className="mx-auto max-w-[1200px] pt-16 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 md:pt-28"
+    >
       <Reveal>
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1.2fr_0.8fr]">
           <div>
@@ -42,15 +45,15 @@ export function QuickStartSection() {
       <Reveal delay={0.05} className="mt-8">
         <Card className="gap-0 border border-border bg-card p-0 shadow-none ring-0">
           {/* Calm hairline metric row matching /unslop tabular style */}
-          <dl className="grid grid-cols-2 divide-x divide-y divide-border border-b border-border lg:grid-cols-4 lg:divide-y-0">
+          <dl className="grid grid-cols-2 gap-px border-b border-border bg-border lg:grid-cols-4">
             {METRICS.map((m) => (
-              <div key={m.label} className="flex flex-col justify-between gap-1 p-5">
+              <div key={m.label} className="flex flex-col gap-1.5 bg-card p-4 sm:p-5">
                 <dt className="text-xs text-muted-foreground">{m.label}</dt>
-                <div className="flex items-baseline justify-between gap-2">
-                  <dd className="text-2xl font-medium tracking-tight text-foreground tabular-nums">
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                  <dd className="text-xl font-medium tracking-tight whitespace-nowrap text-foreground tabular-nums sm:text-2xl">
                     {m.value}
                   </dd>
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="font-mono text-[11px] text-muted-foreground sm:text-xs">
                     {m.note}
                   </span>
                 </div>
@@ -59,11 +62,11 @@ export function QuickStartSection() {
           </dl>
 
           {/* OS Tab Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+          <div className="flex flex-col items-stretch justify-between gap-2.5 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
             <div
               role="tablist"
               aria-label="Select operating system"
-              className="inline-flex rounded-lg border border-border bg-muted p-0.5"
+              className="grid w-full grid-cols-3 rounded-lg border border-border bg-muted p-0.5 sm:inline-flex sm:w-auto"
             >
               {(Object.keys(QUICK_START) as OsKey[]).map((key) => {
                 const active = os === key
@@ -74,7 +77,7 @@ export function QuickStartSection() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedOs(key)}
-                    className="relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150"
+                    className="relative flex min-h-11 items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 active:scale-[0.98] sm:min-h-8"
                     style={{
                       color: active ? "var(--foreground)" : "var(--cm-secondary)",
                     }}
@@ -94,7 +97,7 @@ export function QuickStartSection() {
 
             <a
               href="#download"
-              className="font-mono text-xs text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              className="inline-flex min-h-10 items-center font-mono text-xs text-muted-foreground transition-colors duration-150 sm:min-h-0 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
             >
               Jump to direct release binaries
             </a>
@@ -137,7 +140,10 @@ export function QuickStartSection() {
                         label={`Copy ${step.title.toLowerCase()} command`}
                       />
                     </div>
-                    <pre className="p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-[var(--cm-console-ink)]">
+                    <pre
+                      tabIndex={0}
+                      className="overflow-x-auto overscroll-x-contain p-3 font-mono text-xs leading-relaxed whitespace-pre text-[var(--cm-console-ink)]"
+                    >
                       <code>{step.command}</code>
                     </pre>
                     <div className="border-t border-[var(--cm-console-border)] px-3 py-2 font-mono text-xs text-[var(--cm-console-muted)]">

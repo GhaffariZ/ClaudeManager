@@ -84,7 +84,10 @@ export function DownloadsAndCliSection() {
 
   return (
     <>
-      <section id="download" className="mx-auto max-w-[1200px] px-6 pt-20 md:pt-28">
+      <section
+        id="download"
+        className="mx-auto max-w-[1200px] pt-16 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 md:pt-28"
+      >
         <Reveal>
           <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1.2fr_0.8fr]">
             <div>
@@ -147,7 +150,7 @@ export function DownloadsAndCliSection() {
                   <div className="flex flex-wrap gap-2 border-t border-border pt-4">
                     <Button
                       size="sm"
-                      className="h-9 rounded-lg px-3.5 transition-transform duration-150 active:scale-[0.98]"
+                      className="h-11 rounded-lg px-4 transition-transform duration-150 active:scale-[0.97] md:h-9 md:px-3.5"
                       render={<a href={p.primaryHref} />}
                     >
                       <Download className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
@@ -156,7 +159,7 @@ export function DownloadsAndCliSection() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-9 rounded-lg px-3.5"
+                      className="h-11 rounded-lg px-4 transition-transform duration-150 active:scale-[0.97] md:h-9 md:px-3.5"
                       render={<a href={p.secondaryHref} />}
                     >
                       <span>{p.secondaryLabel}</span>
@@ -188,7 +191,7 @@ export function DownloadsAndCliSection() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 shrink-0 rounded-lg px-3.5 font-mono text-xs"
+              className="h-11 w-full shrink-0 rounded-lg px-4 font-mono text-xs active:scale-[0.97] sm:w-auto md:h-9 md:px-3.5"
               render={<a href={`${RELEASE_BASE}/SHA256SUMS.txt`} />}
             >
               SHA256SUMS.txt
@@ -197,7 +200,10 @@ export function DownloadsAndCliSection() {
         </Reveal>
       </section>
 
-      <section id="cli" className="mx-auto max-w-[1200px] px-6 pt-20 md:pt-28">
+      <section
+        id="cli"
+        className="mx-auto max-w-[1200px] pt-16 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 md:pt-28"
+      >
         <Reveal>
           <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1.2fr_0.8fr]">
             <div>
@@ -222,7 +228,10 @@ export function DownloadsAndCliSection() {
               </span>
               <CopyButton text={CLI_SNIPPET} label="Copy all CLI subcommands" />
             </div>
-            <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--cm-console-ink)]">
+            <pre
+              tabIndex={0}
+              className="overflow-x-auto overscroll-x-contain p-4 font-mono text-xs leading-relaxed text-[var(--cm-console-ink)]"
+            >
               <code>{CLI_SNIPPET}</code>
             </pre>
           </div>
@@ -235,7 +244,10 @@ export function DownloadsAndCliSection() {
                 </span>
                 <CopyButton text={CONFIG_JSON} label="Copy default config.json" />
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--cm-console-ink)]">
+              <pre
+                tabIndex={0}
+                className="overflow-x-auto overscroll-x-contain p-4 font-mono text-xs leading-relaxed text-[var(--cm-console-ink)]"
+              >
                 <code>{CONFIG_JSON}</code>
               </pre>
             </div>

@@ -74,7 +74,10 @@ export function CoreControlsSection() {
   const [activeGateStep, setActiveGateStep] = React.useState(0)
 
   return (
-    <section id="controls" className="mx-auto max-w-[1200px] px-6 pt-20 md:pt-28">
+    <section
+      id="controls"
+      className="mx-auto max-w-[1200px] pt-16 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 md:pt-28"
+    >
       <Reveal>
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1.2fr_0.8fr]">
           <div>
@@ -120,7 +123,7 @@ export function CoreControlsSection() {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setActiveGateStep(index)}
-                      className="relative flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors duration-150"
+                      className="relative flex min-h-11 flex-col items-start justify-center gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 active:scale-[0.98]"
                       style={{
                         borderColor: selected ? "var(--cm-accent)" : "var(--border)",
                         backgroundColor: selected ? "var(--secondary)" : "var(--background)",

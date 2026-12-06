@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Providers } from "@/components/providers"
 import { assetUrl } from "@/lib/data"
@@ -17,10 +17,24 @@ const geistMono = Geist_Mono({
   weight: ["400", "500"],
 })
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#161513" },
+  ],
+}
+
 export const metadata: Metadata = {
   title: "ClaudeManager — Safe to open, safe to disconnect",
   description:
     "Lightweight single-file VPN launch gate, IPv6 leak probe, job-aware Safe Close, Watch Guard, and boot hardening for Claude Desktop across Windows, macOS, and Linux.",
+  other: {
+    "text-scale": "scale",
+  },
   openGraph: {
     title: "ClaudeManager — Safe to open, safe to disconnect",
     description:

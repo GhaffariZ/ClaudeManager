@@ -41,11 +41,11 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 supports-[backdrop-filter]:bg-background/90">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6">
         <a
           href="#top"
-          className="flex min-w-0 items-center gap-2.5 text-foreground transition-opacity duration-150 hover:opacity-85"
+          className="flex min-h-11 min-w-0 items-center gap-2.5 text-foreground transition-opacity duration-150 active:opacity-75 md:min-h-0 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-85"
         >
           <Image
             src={assetUrl("/assets/logo.svg")}
@@ -106,7 +106,7 @@ export function SiteHeader() {
                   size="icon-sm"
                   onClick={toggleTheme}
                   aria-label="Toggle color theme"
-                  className="rounded-md text-[var(--cm-secondary)] transition-colors duration-150 hover:text-foreground"
+                  className="size-11 rounded-md text-[var(--cm-secondary)] transition-[color,transform] duration-150 active:scale-[0.96] md:size-8 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
                 />
               }
             >
@@ -138,13 +138,16 @@ export function SiteHeader() {
                   variant="outline"
                   size="icon-sm"
                   aria-label="Open navigation menu"
-                  className="md:hidden"
+                  className="size-11 transition-transform duration-150 active:scale-[0.96] md:hidden"
                 />
               }
             >
-              <Menu className="size-4" strokeWidth={1.5} aria-hidden="true" />
+              <Menu className="size-5 md:size-4" strokeWidth={1.5} aria-hidden="true" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 border-l border-border bg-card p-6">
+            <SheetContent
+              side="right"
+              className="w-[min(85vw,20rem)] overflow-y-auto overscroll-y-contain border-l border-border bg-card pt-[max(1.5rem,env(safe-area-inset-top,0px))] pr-[max(1.5rem,env(safe-area-inset-right,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] pl-6"
+            >
               <SheetHeader className="p-0 pb-4">
                 <SheetTitle className="flex items-center gap-2 text-base font-medium">
                   <Image
@@ -163,7 +166,7 @@ export function SiteHeader() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex h-10 items-center rounded-lg px-3 text-sm font-medium text-[var(--cm-secondary)] transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                    className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[var(--cm-secondary)] transition-colors duration-150 active:bg-muted active:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
                   >
                     {item.label}
                   </a>
@@ -173,7 +176,7 @@ export function SiteHeader() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--cm-secondary)] transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--cm-secondary)] transition-colors duration-150 active:bg-muted active:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
                 >
                   <svg
                     className="size-4"
@@ -191,7 +194,7 @@ export function SiteHeader() {
                   <span>GitHub repository</span>
                 </a>
                 <Button
-                  className="mt-4 h-10 w-full rounded-lg"
+                  className="mt-4 h-11 w-full rounded-lg active:scale-[0.98]"
                   render={
                     <a
                       href="#download"

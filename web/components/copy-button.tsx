@@ -61,7 +61,7 @@ export function CopyButton({ text, label = "Copy command" }: CopyButtonProps) {
               size="xs"
               onClick={handleCopy}
               aria-label={label}
-              className="h-7 gap-1.5 rounded-md border border-[var(--cm-console-border)] bg-transparent px-2 text-xs font-medium text-[var(--cm-console-muted)] transition-colors duration-150 hover:bg-white/5 hover:text-[var(--cm-console-ink)]"
+              className="h-10 min-w-[44px] gap-1.5 rounded-md border border-[var(--cm-console-border)] bg-transparent px-3 text-xs font-medium text-[var(--cm-console-muted)] transition-[background-color,color,transform] duration-150 active:scale-[0.97] md:h-7 md:min-w-0 md:px-2 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/5 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--cm-console-ink)]"
             />
           }
         >
